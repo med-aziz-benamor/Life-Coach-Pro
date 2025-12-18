@@ -98,3 +98,7 @@ temp/
 data/models/
 backend/api/deployment/*.pkl
 backend/api/deployment/*.index
+# Exclude large files
+data/models/
+backend/api/deployment/*.pkl
+backend/api/deployment/*.index
