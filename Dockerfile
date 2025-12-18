@@ -40,12 +40,13 @@ COPY --from=builder /root/.local /home/appuser/.local
 # Copy application code
 COPY --chown=appuser:appuser backend/ ./backend/
 COPY --chown=appuser:appuser frontend/ ./frontend/
-COPY --chown=appuser:appuser data/ ./data/
-COPY --chown=appuser:appuser .env.example .env
 
-# Create necessary directories
-RUN mkdir -p logs uploads backend/database && \
-    chown -R appuser:appuser logs uploads backend/database
+# Copy .env if it exists (optional for HF Spaces)
+COPY --chown=appuser:appuser .env.example .env 2>/dev/null || true
+
+# Create necessary directories (including data/ for runtime model downloads)
+RUN mkdir -p logs uploads backend/database data/models && \
+    chown -R appuser:appuser logs uploads backend/database data
 
 # Switch to non-root user
 USER appuser
