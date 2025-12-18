@@ -1291,7 +1291,7 @@ def scan_food():
         results = food_recognizer.predict(image, top_k=3)
         
         # Get user from session or token (optional authentication)
-        from auth.auth import get_current_user
+        from backend.auth.auth import get_current_user
         current_user = get_current_user()
         user_id = current_user.get('user_id') if current_user else None
         
@@ -2133,7 +2133,7 @@ def diabetes_predict():
         result['success'] = True
         
         # Get user from session or token (optional authentication)
-        from auth.auth import get_current_user
+        from backend.auth.auth import get_current_user
         current_user = get_current_user()
         user_id = current_user.get('user_id') if current_user else None
         
@@ -2302,7 +2302,7 @@ def workout_duration_predict():
         result['success'] = True
         
         # Get user from session or token (optional authentication)
-        from auth.auth import get_current_user
+        from backend.auth.auth import get_current_user
         current_user = get_current_user()
         user_id = current_user.get('user_id') if current_user else None
         
