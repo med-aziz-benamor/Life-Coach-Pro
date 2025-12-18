@@ -93,3 +93,8 @@ temp/
 *.tmp
 *.bak
 *.swp
+
+# Exclude large model files for HF Spaces
+data/models/
+backend/api/deployment/*.pkl
+backend/api/deployment/*.index
