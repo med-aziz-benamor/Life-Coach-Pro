@@ -1,3 +1,13 @@
+---
+title: Life Coach Pro
+emoji: 🏋️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+pinned: false
+license: mit
+---
+
 # 🏋️ Life Coach Pro Platform
 
 ## Professional AI-Powered Fitness & Nutrition Platform
