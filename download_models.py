@@ -73,18 +73,19 @@ def download_models():
             continue
         
         try:
-            # Download from HF Hub
+            # Download from HF Hub (downloads to cache first)
             print(f"⬇️  Downloading: {hub_path} -> {local_path}")
             downloaded_path = hf_hub_download(
                 repo_id=REPO_ID,
                 filename=hub_path,
-                cache_dir=".cache",
-                local_dir=".",
-                local_dir_use_symlinks=False,
                 token=token
             )
+            
+            # Copy from cache to target location
+            import shutil
+            shutil.copy2(downloaded_path, local_file)
             downloaded += 1
-            print(f"✅ Downloaded: {local_path}")
+            print(f"✅ Downloaded and copied to: {local_path}")
             
         except Exception as e:
             print(f"⚠️  Warning: Could not download {hub_path}: {e}")
