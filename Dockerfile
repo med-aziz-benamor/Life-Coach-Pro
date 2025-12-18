@@ -54,12 +54,13 @@ USER appuser
 ENV PATH=/home/appuser/.local/bin:$PATH
 ENV PYTHONPATH=/app:$PYTHONPATH
 
-# Expose port
+# Expose port (7860 for Hugging Face Spaces, 5001 for local)
+EXPOSE 7860
 EXPOSE 5001
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:5001/api/health').raise_for_status()" || exit 1
+    CMD python -c "import requests; requests.get('http://localhost:7860/').raise_for_status()" || exit 1
 
-# Run application
-CMD ["python", "backend/api/app.py"]
+# Run application (HF Spaces uses port 7860 by default)
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:7860", "--timeout", "120", "backend.api.app:app"]
