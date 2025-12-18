@@ -1689,6 +1689,13 @@ def api_unified_analysis():
     Comprehensive analysis combining all features
     """
     try:
+        # Check if models are loaded
+        if not MODELS_LOADED:
+            return jsonify({
+                'success': False,
+                'error': 'ML models not available. Please try again later.'
+            }), 503
+        
         # Import all modules
         import sys
         sys.path.insert(0, '..')
