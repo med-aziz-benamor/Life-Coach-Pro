@@ -53,8 +53,15 @@ class WorkoutDurationPredictor:
     def load_models(self):
         """Load the trained RandomForest model and metadata"""
         try:
+            # Debug output
+            print(f"🔍 [WorkoutDurationPredictor] Loading models from: {self.model_dir}")
+            print(f"🔍 [WorkoutDurationPredictor] Model dir absolute: {self.model_dir.absolute()}")
+            print(f"🔍 [WorkoutDurationPredictor] Model dir exists: {self.model_dir.exists()}")
+            print(f"🔍 [WorkoutDurationPredictor] Working directory: {Path.cwd()}")
+            
             # Load model
             model_path = self.model_dir / 'random_forest_model.pkl'
+            print(f"🔍 [WorkoutDurationPredictor] Model path exists: {model_path.exists()}")
             if not model_path.exists():
                 raise FileNotFoundError(f"Model file not found: {model_path}")
             
