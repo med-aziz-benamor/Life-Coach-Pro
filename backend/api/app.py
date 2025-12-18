@@ -119,8 +119,10 @@ app.register_blueprint(data_bp)
 
 print("🚀 Loading ML models...")
 
-MODEL_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'models')
-DATA_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'raw')
+MODEL_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'models'))
+DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'raw'))
+
+print(f"📂 Model directory: {MODEL_DIR}")
 
 try:
     # Load all trained models

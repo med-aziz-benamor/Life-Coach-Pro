@@ -309,5 +309,10 @@ def init_db(app):
     """Initialize database with app context"""
     db.init_app(app)
     with app.app_context():
-        db.create_all()
-        print("✅ Database tables created successfully!")
+        try:
+            db.create_all()
+            print("✅ Database tables created successfully!")
+        except Exception as e:
+            # Tables may already exist from another worker - this is OK
+            print(f"⚠️  Database initialization: {e}")
+            pass
