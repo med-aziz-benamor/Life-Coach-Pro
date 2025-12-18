@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Risk Prediction - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Diabetes-specific styles */
+        .diabetes-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .diabetes-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .diabetes-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color, #2563eb);
+            margin-bottom: 10px;
+        }
+
+        .diabetes-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .diabetes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .diabetes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .diabetes-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color, #2563eb);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #results-container {
+            display: none;
+        }
+
+        .result-header {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .result-header.low-risk {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .result-header.moderate-risk {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .result-header.high-risk {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .result-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .result-header .probability {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .result-section {
+            margin-bottom: 25px;
+        }
+
+        .result-section h3 {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .interpretation-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color, #2563eb);
+            line-height: 1.6;
+        }
+
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations-list li {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            line-height: 1.5;
+        }
+
+        .cluster-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 10px;
+        }
+
+        .cluster-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .cluster-text {
+            flex: 1;
+        }
+
+        .cluster-text h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+
+        .cluster-text p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .feature-contributions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .feature-item .feature-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .feature-item .feature-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            padding: 15px;
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            color: #c33;
+            margin-top: 20px;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes" class="active"><i class="fas fa-heartbeat"></i> Diabetes Risk Check</a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="diabetes-container">
+        <div class="diabetes-header">
+            <h1>🩺 Diabetes Risk Assessment</h1>
+            <p>Advanced ML prediction using XGBoost and patient clustering</p>
+        </div>
+
+        <div class="diabetes-grid">
+            <!-- Input Form -->
+            <div class="diabetes-card">
+                <h2 style="margin-bottom: 25px;">Patient Information</h2>
+                <form id="diabetes-form">
+                    <!-- Demographic Information -->
+                    <div class="form-section">
+                        <h3>📋 Demographics</h3>
+                        <div class="form-group">
+                            <label for="pregnancies">Number of Pregnancies</label>
+                            <input type="number" id="pregnancies" name="pregnancies" min="0" max="20" value="1" required>
+                            <small>Total number of pregnancies (0 if male or never pregnant)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age (years)</label>
+                            <input type="number" id="age" name="age" min="1" max="120" value="30" required>
+                            <small>Patient's age in years</small>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Measurements -->
+                    <div class="form-section">
+                        <h3>🔬 Clinical Measurements</h3>
+                        <div class="form-group">
+                            <label for="glucose">Plasma Glucose (mg/dL)</label>
+                            <input type="number" id="glucose" name="glucose" min="0" max="300" step="0.1" value="120" required>
+                            <small>Fasting blood glucose level (normal: 70-100)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="blood_pressure">Blood Pressure (mm Hg)</label>
+                            <input type="number" id="blood_pressure" name="blood_pressure" min="0" max="200" step="0.1" value="70" required>
+                            <small>Diastolic blood pressure (normal: 60-80)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="insulin">Insulin Level (mu U/ml)</label>
+                            <input type="number" id="insulin" name="insulin" min="0" max="900" step="0.1" value="0">
+                            <small>2-hour serum insulin (0 if not measured)</small>
+                        </div>
+                    </div>
+
+                    <!-- Physical Measurements -->
+                    <div class="form-section">
+                        <h3>📏 Physical Measurements</h3>
+                        <div class="form-group">
+                            <label for="bmi">Body Mass Index (BMI)</label>
+                            <input type="number" id="bmi" name="bmi" min="10" max="70" step="0.1" value="25.0" required>
+                            <small>Weight (kg) / Height² (m²) - Normal: 18.5-24.9</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="skin_thickness">Skin Thickness (mm)</label>
+                            <input type="number" id="skin_thickness" name="skin_thickness" min="0" max="100" step="0.1" value="20">
+                            <small>Triceps skin fold thickness (0 if not measured)</small>
+                        </div>
+                    </div>
+
+                    <!-- Genetic Factor -->
+                    <div class="form-section">
+                        <h3>🧬 Genetic Risk Factor</h3>
+                        <div class="form-group">
+                            <label for="diabetes_pedigree_function">Diabetes Pedigree Function</label>
+                            <input type="number" id="diabetes_pedigree_function" name="diabetes_pedigree_function" min="0" max="2.5" step="0.001" value="0.5" required>
+                            <small>Family history score (0.0-2.5, higher = more family history)</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        🔍 Analyze Diabetes Risk
+                    </button>
+
+                    <div class="loading-spinner" id="loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing your data...</p>
+                    </div>
+
+                    <div class="error-message" id="error-message"></div>
+                </form>
+            </div>
+
+            <!-- Results Container -->
+            <div class="diabetes-card" id="results-container">
+                <h2 style="margin-bottom: 25px;">Analysis Results</h2>
+                
+                <div class="result-header" id="result-header">
+                    <h2 id="risk-level-title">Risk Level</h2>
+                    <div class="probability" id="probability-display">--</div>
+                    <p>Probability of Diabetes</p>
+                    <span class="confidence-badge" id="confidence-badge">High Confidence</span>
+                </div>
+
+                <div class="result-section">
+                    <h3>🎯 Patient Profile</h3>
+                    <div class="cluster-info">
+                        <div class="cluster-badge" id="cluster-number">0</div>
+                        <div class="cluster-text">
+                            <h4 id="cluster-name">Cluster Name</h4>
+                            <p id="cluster-description">Cluster description</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>📊 Interpretation</h3>
+                    <div class="interpretation-box" id="interpretation-text">
+                        Your results will appear here...
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>💡 Recommendations</h3>
+                    <ul class="recommendations-list" id="recommendations-list">
+                        <!-- Recommendations will be inserted here -->
+                    </ul>
+                </div>
+
+                <div class="result-section">
+                    <h3>📈 Feature Importance</h3>
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                        How much each factor contributes to the prediction model
+                    </p>
+                    <div class="feature-contributions" id="feature-contributions">
+                        <!-- Feature contributions will be inserted here -->
+                    </div>
+                </div>
+
+                <button class="submit-btn" onclick="location.reload()" style="margin-top: 20px;">
+                    🔄 New Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Life Coach Pro | Diabetes Risk Assessment</p>
+        <p style="font-size: 0.85rem; margin-top: 10px;">
+            ⚠️ This tool is for educational purposes only. Always consult healthcare professionals for medical advice.
+        </p>
+    </footer>
+
+    <!-- JavaScript -->
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/diabetes.js') }}"></script>
+</body>
+</html>

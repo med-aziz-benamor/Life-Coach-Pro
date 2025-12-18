@@ -1,0 +1,17 @@
+# Render.com Configuration
+services:
+  - type: web
+    name: ai-fitness-coach
+    env: python
+    buildCommand: "pip install -r backend/requirements.txt"
+    startCommand: "gunicorn -w 4 -b 0.0.0.0:$PORT backend.api.app:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+    healthCheckPath: /

@@ -1,0 +1,148 @@
+version: '3.8'
+
+services:
+  # ========================================
+  # PostgreSQL Database
+  # ========================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: fitness_coach_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-fitness_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fitness_password}
+      POSTGRES_DB: ${DB_NAME:-fitness_coach}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-fitness_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fitness_network
+
+  # ========================================
+  # Redis Cache (Optional)
+  # ========================================
+  redis:
+    image: redis:7-alpine
+    container_name: fitness_coach_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fitness_network
+
+  # ========================================
+  # Backend Application
+  # ========================================
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fitness_coach_backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5001}:5001"
+    environment:
+      # Application
+      FLASK_ENV: ${FLASK_ENV:-production}
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY}
+      PORT: ${PORT:-5001}
+      
+      # Database
+      DATABASE_URL: postgresql://${DB_USER:-fitness_user}:${DB_PASSWORD:-fitness_password}@postgres:5432/${DB_NAME:-fitness_coach}
+      
+      # JWT
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ACCESS_TOKEN_EXPIRES: ${JWT_ACCESS_TOKEN_EXPIRES:-3600}
+      JWT_REFRESH_TOKEN_EXPIRES: ${JWT_REFRESH_TOKEN_EXPIRES:-2592000}
+      
+      # API Keys
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY}
+      
+      # Redis
+      REDIS_URL: redis://redis:6379/0
+      
+      # Features
+      ENABLE_CHAT: ${ENABLE_CHAT:-True}
+      ENABLE_SCANNER: ${ENABLE_SCANNER:-True}
+      ENABLE_HEALTH_CHECK: ${ENABLE_HEALTH_CHECK:-True}
+      ENABLE_WORKOUT_PLANNER: ${ENABLE_WORKOUT_PLANNER:-True}
+      
+      # AI Model
+      AI_MODEL_PROVIDER: ${AI_MODEL_PROVIDER:-huggingface}
+      AI_MODEL_NAME: ${AI_MODEL_NAME:-mistralai/Mistral-7B-Instruct-v0.2}
+      USE_RAG: ${USE_RAG:-True}
+      
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+      - ./backend/database:/app/backend/database
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5001/api/health').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - fitness_network
+
+  # ========================================
+  # Nginx Reverse Proxy (Optional - for production)
+  # ========================================
+  nginx:
+    image: nginx:alpine
+    container_name: fitness_coach_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./frontend:/usr/share/nginx/html/static:ro
+    depends_on:
+      - backend
+    networks:
+      - fitness_network
+    profiles:
+      - production
+
+# ========================================
+# Volumes
+# ========================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# ========================================
+# Networks
+# ========================================
+networks:
+  fitness_network:
+    driver: bridge
