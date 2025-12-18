@@ -40,6 +40,7 @@ COPY --from=builder /root/.local /home/appuser/.local
 # Copy application code
 COPY --chown=appuser:appuser backend/ ./backend/
 COPY --chown=appuser:appuser frontend/ ./frontend/
+COPY --chown=appuser:appuser download_models.py ./
 
 # Create necessary directories (including data/ for runtime model downloads)
 RUN mkdir -p logs uploads backend/database data/models && \
@@ -64,4 +65,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD python -c "import requests; requests.get('http://localhost:7860/').raise_for_status()" || exit 1
 
 # Run application (HF Spaces uses port 7860 by default)
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:7860", "--timeout", "120", "backend.api.app:app"]
+# Download models first, then start the app
+CMD python download_models.py && gunicorn -w 4 -b 0.0.0.0:7860 --timeout 120 backend.api.app:app
