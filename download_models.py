@@ -48,6 +48,11 @@ def download_models():
     """Download all required models from HF Hub"""
     print("🔄 Checking and downloading models from Hugging Face Hub...")
     
+    # Get token from environment (for private repos)
+    token = os.environ.get("HF_TOKEN")
+    if token:
+        print("✅ Using authentication token")
+    
     downloaded = 0
     skipped = 0
     
@@ -70,7 +75,8 @@ def download_models():
                 filename=hub_path,
                 cache_dir=".cache",
                 local_dir=".",
-                local_dir_use_symlinks=False
+                local_dir_use_symlinks=False,
+                token=token
             )
             downloaded += 1
             print(f"✅ Downloaded: {local_path}")
