@@ -41,6 +41,9 @@ MODEL_FILES = {
     "data/models/diabetes/scaler.pkl": "diabetes/scaler.pkl",
     "data/models/diabetes/kmeans_model.pkl": "diabetes/kmeans_model.pkl",
     "data/models/diabetes/xgboost_model.pkl": "diabetes/xgboost_model.pkl",
+    
+    # Dataset (for anomaly detection training)
+    "data/raw/nutrition_dataset_final_12k.csv": "datasets/nutrition_dataset_final_12k.csv",
 }
 
 

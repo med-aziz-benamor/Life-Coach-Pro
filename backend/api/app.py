@@ -1787,7 +1787,9 @@ def api_unified_analysis():
         
         # 2. Health Analysis (Anomaly Detection)
         detector = HealthAnomalyDetector()
-        detector.fit(df_nutrition)
+        # Only fit if dataset is available
+        if df_nutrition is not None:
+            detector.fit(df_nutrition)
         health_analysis = detector.detect_anomalies(user_profile)
         health_metrics = calculate_health_metrics(user_profile)
         

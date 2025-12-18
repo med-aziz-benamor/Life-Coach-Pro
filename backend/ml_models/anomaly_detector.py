@@ -44,6 +44,10 @@ class HealthAnomalyDetector:
         """
         Train the anomaly detector on a dataset
         """
+        if df is None or df.empty:
+            # Skip training if no data available
+            # Model will use rule-based detection only
+            return self
         features = self._extract_features(df)
         features_scaled = self.scaler.fit_transform(features)
         self.model.fit(features_scaled)
