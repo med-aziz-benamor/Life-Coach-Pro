@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Calculator - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Cluster Card Styling */
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.4);
+        }
+
+        .cluster-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 1rem 0 0.5rem 0;
+            color: white;
+        }
+
+        .cluster-card p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 0.5rem 0 1rem 0;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .cluster-card small {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: block;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* Dark Mode */
+        [data-theme="dark"] .info-card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="dark"] .info-card:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Results Container */
+        .results-container {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Result Cards */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .result-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        [data-theme="dark"] .result-card {
+            background: #2c2f38;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .result-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .result-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .calories-card .result-icon { color: #ff6b6b; }
+        .protein-card .result-icon { color: #4ecdc4; }
+        .carbs-card .result-icon { color: #f7b731; }
+        .fat-card .result-icon { color: #5f27cd; }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0.5rem 0;
+        }
+
+        [data-theme="dark"] .result-value {
+            color: #e8eaed;
+        }
+
+        .result-card h3 {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        [data-theme="dark"] .result-card h3 {
+            color: #e8eaed;
+        }
+
+        .result-card small {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        [data-theme="dark"] .result-card small {
+            color: #b8bcc3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu nav-links">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator" class="active"><i class="fas fa-calculator"></i> Nutrition Calculator</a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Calculator Section -->
+    <section class="calculator-section">
+        <div class="container">
+            <div class="calculator-header">
+                <h1><i class="fas fa-calculator"></i> Nutrition Calculator</h1>
+                <p>Enter your details to get personalized nutrition recommendations</p>
+            </div>
+
+            <div class="calculator-content">
+                <form id="nutritionForm" class="nutrition-form">
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Basic Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" name="age" min="18" max="100" value="25" required>
+                                <small>18-100 years</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender" name="gender" required>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="height">Height (cm)</label>
+                                <input type="number" id="height" name="height" min="140" max="220" value="170" required>
+                                <small>140-220 cm</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="weight">Weight (kg)</label>
+                                <input type="number" id="weight" name="weight" min="40" max="200" value="70" step="0.1" required>
+                                <small>40-200 kg</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle & Goals -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-running"></i> Lifestyle & Goals</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="activity_level">Activity Level</label>
+                                <select id="activity_level" name="activity_level" required>
+                                    <option value="Sedentary">Sedentary (little/no exercise)</option>
+                                    <option value="Moderate" selected>Moderate (exercise 3-5 days/week)</option>
+                                    <option value="Active">Active (exercise 6-7 days/week)</option>
+                                    <option value="Very Active">Very Active (intense exercise daily)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="fitness_goal">Fitness Goal</label>
+                                <select id="fitness_goal" name="fitness_goal" required>
+                                    <option value="Lose Weight">Lose Weight</option>
+                                    <option value="Maintain Weight" selected>Maintain Weight</option>
+                                    <option value="Gain Muscle">Gain Muscle</option>
+                                    <option value="Improve Endurance">Improve Endurance</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="dietary_preference">Dietary Preference</label>
+                                <select id="dietary_preference" name="dietary_preference" required>
+                                    <option value="None" selected>None</option>
+                                    <option value="Vegetarian">Vegetarian</option>
+                                    <option value="Vegan">Vegan</option>
+                                    <option value="Keto">Keto</option>
+                                    <option value="Paleo">Paleo</option>
+                                    <option value="Mediterranean">Mediterranean</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-magic"></i> Generate My Plan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing your profile with AI...</p>
+                </div>
+
+                <!-- Results Container -->
+                <div id="resultsContainer" class="results-container" style="display: none;">
+                    <div class="results-header">
+                        <h2><i class="fas fa-chart-pie"></i> Your Personalized Nutrition Plan</h2>
+                    </div>
+
+                    <!-- Cluster Info -->
+                    <div id="clusterInfo" class="info-card cluster-card">
+                        <!-- Populated by JavaScript -->
+                    </div>
+
+                    <!-- Nutrition Targets -->
+                    <div class="results-grid">
+                        <div class="result-card calories-card">
+                            <div class="result-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Daily Calories</h3>
+                                <p class="result-value" id="calories">0</p>
+                                <small>kcal/day</small>
+                            </div>
+                        </div>
+
+                        <div class="result-card protein-card">
+                            <div class="result-icon">
+                                <i class="fas fa-drumstick-bite"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Protein</h3>
+                                <p class="result-value" id="protein">0</p>
+                                <small>grams/day</small>
+                            </div>
+                        </div>
+
+                        <div class="result-card carbs-card">
+                            <div class="result-icon">
+                                <i class="fas fa-bread-slice"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Carbohydrates</h3>
+                                <p class="result-value" id="carbs">0</p>
+                                <small>grams/day</small>
+                            </div>
+                        </div>
+
+                        <div class="result-card fat-card">
+                            <div class="result-icon">
+                                <i class="fas fa-cheese"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Fat</h3>
+                                <p class="result-value" id="fat">0</p>
+                                <small>grams/day</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Macro Chart -->
+                    <div class="chart-container">
+                        <h3><i class="fas fa-chart-pie"></i> Macronutrient Breakdown</h3>
+                        <div id="macroChart"></div>
+                    </div>
+
+                    <!-- Coherence Check -->
+                    <div id="coherenceInfo" class="info-card">
+                        <!-- Populated by JavaScript -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="results-actions">
+                        <button onclick="window.print()" class="btn btn-secondary">
+                            <i class="fas fa-print"></i> Print Plan
+                        </button>
+                        <button onclick="resetForm()" class="btn btn-outline">
+                            <i class="fas fa-redo"></i> Calculate Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Life Coach Pro</span>
+                </div>
+                <p>Powered by Advanced Machine Learning</p>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Life Coach Pro</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Plotly for charts -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+</body>
+</html>

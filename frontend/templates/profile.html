@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu nav-links">
+                <li><a href="/">Home</a></li>
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span>Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> AI Coach Chat</a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> Nutrition Calculator</a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> Food Scanner</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span>Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> Diabetes Risk Check</a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> Workout Duration</a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> Health Check</a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> Workout Planner</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span>Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/my-dashboard"><i class="fas fa-chart-line"></i> My Dashboard</a></li>
+                        <li><a href="/dashboard"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> Progress</a></li>
+                        <li><a href="/my-hub"><i class="fas fa-cube"></i> My Hub</a></li>
+                        <li><a href="/profile" class="active"><i class="fas fa-user-circle"></i> Profile</a></li>
+                    </ul>
+                </li>
+                <li><a href="/about">About</a></li>
+            </ul>
+            
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+        <!-- Loading State -->
+        <div id="loading" class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>Loading your profile...</p>
+        </div>
+
+        <!-- Profile Content -->
+        <div id="profileContent" style="display: none;">
+            <!-- Header -->
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profileName">Loading...</h1>
+                    <p id="profileEmail">email@example.com</p>
+                    <div class="profile-badges">
+                        <span class="badge"><i class="fas fa-calendar"></i> Member since <span id="memberSince">---</span></span>
+                        <span class="badge"><i class="fas fa-fire"></i> <span id="streakBadge">0</span> day streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-utensils"></i>
+                    <div class="stat-value" id="totalNutrition">0</div>
+                    <div class="stat-label">Nutrition Entries</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-dumbbell"></i>
+                    <div class="stat-value" id="totalWorkouts">0</div>
+                    <div class="stat-label">Workouts Logged</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-camera"></i>
+                    <div class="stat-value" id="totalScans">0</div>
+                    <div class="stat-label">Food Scans</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-comments"></i>
+                    <div class="stat-value" id="totalChats">0</div>
+                    <div class="stat-label">Chat Messages</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="profile-tabs">
+                <button class="tab-btn active" data-tab="personal">
+                    <i class="fas fa-user"></i> Personal Info
+                </button>
+                <button class="tab-btn" data-tab="fitness">
+                    <i class="fas fa-heart"></i> Fitness Goals
+                </button>
+                <button class="tab-btn" data-tab="security">
+                    <i class="fas fa-lock"></i> Security
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Personal Info Tab -->
+                <div class="tab-pane active" id="personalTab">
+                    <div class="form-section">
+                        <h2><i class="fas fa-user-edit"></i> Personal Information</h2>
+                        <p class="section-description">Update your personal details and profile information</p>
+                        
+                        <form id="personalInfoForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="age">Age</label>
+                                    <input type="number" id="age" name="age" min="1" max="120" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gender">Gender</label>
+                                    <select id="gender" name="gender" required>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="height">Height (cm)</label>
+                                    <input type="number" id="height" name="height" min="100" max="250" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="weight">Weight (kg)</label>
+                                    <input type="number" id="weight" name="weight" min="30" max="300" step="0.1" required>
+                                </div>
+                            </div>
+
+                            <div class="bmi-display">
+                                <div class="bmi-label">Current BMI</div>
+                                <div class="bmi-value" id="bmiValue">---</div>
+                                <div class="bmi-category" id="bmiCategory">---</div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancelPersonal">Cancel</button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Fitness Goals Tab -->
+                <div class="tab-pane" id="fitnessTab">
+                    <div class="form-section">
+                        <h2><i class="fas fa-bullseye"></i> Fitness Goals & Preferences</h2>
+                        <p class="section-description">Customize your fitness journey and nutrition targets</p>
+                        
+                        <form id="fitnessGoalsForm">
+                            <div class="form-group">
+                                <label for="activityLevel">Activity Level</label>
+                                <select id="activityLevel" name="activity_level" required>
+                                    <option value="Sedentary">Sedentary (little or no exercise)</option>
+                                    <option value="Lightly Active">Lightly Active (1-3 days/week)</option>
+                                    <option value="Moderately Active">Moderately Active (3-5 days/week)</option>
+                                    <option value="Very Active">Very Active (6-7 days/week)</option>
+                                    <option value="Extremely Active">Extremely Active (athlete)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="goal">Primary Fitness Goal</label>
+                                <select id="goal" name="goal" required>
+                                    <option value="Weight Loss">Weight Loss</option>
+                                    <option value="Muscle Gain">Muscle Gain</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Weight Maintenance">Weight Maintenance</option>
+                                    <option value="General Fitness">General Fitness</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dietType">Diet Type (Optional)</label>
+                                    <select id="dietType" name="diet_type">
+                                        <option value="">No preference</option>
+                                        <option value="Omnivore">Omnivore</option>
+                                        <option value="Vegetarian">Vegetarian</option>
+                                        <option value="Vegan">Vegan</option>
+                                        <option value="Keto">Keto</option>
+                                        <option value="Paleo">Paleo</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="targetWeight">Target Weight (kg, Optional)</label>
+                                    <input type="number" id="targetWeight" name="target_weight" min="30" max="300" step="0.1">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancelFitness">Cancel</button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Security Tab -->
+                <div class="tab-pane" id="securityTab">
+                    <div class="form-section">
+                        <h2><i class="fas fa-shield-alt"></i> Account Security</h2>
+                        <p class="section-description">Manage your password and security settings</p>
+                        
+                        <div class="security-info">
+                            <div class="info-card">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <strong>Account Status</strong>
+                                    <p>Your account is secure and active</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-key"></i>
+                                <div>
+                                    <strong>Password Strength</strong>
+                                    <p>Last changed: <span id="lastPasswordChange">Never</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="changePasswordForm">
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" name="current_password" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" name="new_password" required>
+                                <small>Minimum 8 characters, at least one uppercase, one lowercase, and one number</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" name="confirm_password" required>
+                            </div>
+
+                            <div class="password-strength" id="passwordStrength" style="display: none;">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strengthFill"></div>
+                                </div>
+                                <span class="strength-text" id="strengthText">Weak</span>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancelPassword">Cancel</button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-lock"></i> Change Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="form-section danger-zone">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+                        <p class="section-description">Irreversible actions that affect your account</p>
+                        
+                        <div class="danger-actions">
+                            <div class="danger-item">
+                                <div>
+                                    <strong>Delete All Data</strong>
+                                    <p>Permanently remove all your nutrition, workout, and health data</p>
+                                </div>
+                                <button type="button" class="btn-danger" id="deleteDataBtn">
+                                    <i class="fas fa-trash"></i> Delete Data
+                                </button>
+                            </div>
+                            <div class="danger-item">
+                                <div>
+                                    <strong>Delete Account</strong>
+                                    <p>Permanently delete your account and all associated data</p>
+                                </div>
+                                <button type="button" class="btn-danger" id="deleteAccountBtn">
+                                    <i class="fas fa-user-times"></i> Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

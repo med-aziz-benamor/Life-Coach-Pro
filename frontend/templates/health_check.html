@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Force visible text colors */
+        body {
+            background: #f5f7fa !important;
+        }
+        
+        .health-container h1,
+        .health-container h2,
+        .health-container h3,
+        .health-container p,
+        .health-container label,
+        .input-group label,
+        .page-header h1,
+        .page-header p,
+        .score-label,
+        .score-description,
+        .section-title,
+        .alert-message,
+        .alert-recommendation,
+        .metric-label,
+        .metric-description {
+            color: #2c3e50 !important;
+        }
+        
+        .health-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .input-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .input-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background: #ffffff !important;
+            color: #2c3e50 !important;
+        }
+        
+        .input-group input::placeholder {
+            color: #95a5a6 !important;
+        }
+        
+        .input-group select option {
+            color: #2c3e50 !important;
+            background: #ffffff !important;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-check {
+            background: var(--gradient-secondary);
+            color: var(--text-light);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(67, 233, 123, 0.4);
+        }
+
+        .btn-check:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .health-score-card {
+            background: var(--gradient-primary);
+            color: var(--text-light);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .health-score-card.healthy {
+            background: var(--gradient-secondary);
+        }
+
+        .health-score-card.minor {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .health-score-card.moderate {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .health-score-card.serious {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .score-label {
+            font-size: 24px;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score-description {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .alerts-section {
+            margin-bottom: 30px;
+        }
+
+        .alert-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            border-left: 5px solid;
+        }
+
+        .alert-card.critical {
+            border-color: #ff6b6b;
+            background: #ffe0e0;
+        }
+
+        .alert-card.warning {
+            border-color: #ffc107;
+            background: #fff8e1;
+        }
+
+        .alert-card.info {
+            border-color: #4facfe;
+            background: #e3f2fd;
+        }
+
+        .alert-card.success {
+            border-color: #43e97b;
+            background: #e8f5e9;
+        }
+
+        .alert-icon {
+            font-size: 36px;
+            margin-right: 20px;
+            min-width: 40px;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-message {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .alert-recommendation {
+            font-size: 14px;
+            color: #5a6c7d;
+            line-height: 1.6;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #5a6c7d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .metric-description {
+            font-size: 13px;
+            color: #5a6c7d;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .page-header p {
+            font-size: 18px;
+            color: #5a6c7d;
+        }
+
+        .gradient-text {
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--gradient-primary);
+            margin-right: 15px;
+            border-radius: 2px;
+        }
+
+        .anomaly-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .anomaly-badge.detected {
+            background: #ffe0e0;
+            color: #c92a2a;
+        }
+
+        .anomaly-badge.normal {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* Force override all text on this page */
+        body .health-container * {
+            color: #2c3e50 !important;
+        }
+        
+        body .health-container input,
+        body .health-container select,
+        body .health-container textarea {
+            color: #2c3e50 !important;
+            background: #ffffff !important;
+        }
+        
+        body .page-header * {
+            color: #2c3e50 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check" class="active"><i class="fas fa-shield-alt"></i> Health Check</a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="health-container">
+        <div class="page-header" style="background: #ffffff; padding: 30px; border-radius: 15px;">
+            <h1 style="color: #2c3e50 !important;">🏥 Health Check</h1>
+            <p style="color: #5a6c7d !important;">AI-powered analysis to detect unhealthy patterns and potential health concerns</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="input-section">
+            <h2 style="color: #2c3e50 !important;">📋 Your Profile</h2>
+            <form id="healthForm">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" value="30" min="15" max="100" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" value="70" min="40" max="200" step="0.1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" value="170" min="140" max="220" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="goal">Fitness Goal</label>
+                        <select id="goal" required>
+                            <option value="Weight Loss">Weight Loss</option>
+                            <option value="Muscle Gain">Muscle Gain</option>
+                            <option value="Maintain Weight">Maintain Weight</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="activity">Activity Level</label>
+                        <select id="activity" required>
+                            <option value="Sedentary">Sedentary</option>
+                            <option value="Lightly Active">Lightly Active</option>
+                            <option value="Moderately Active" selected>Moderately Active</option>
+                            <option value="Very Active">Very Active</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="calories">Daily Calories</label>
+                        <input type="number" id="calories" value="2000" min="800" max="5000" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="protein">Protein (g)</label>
+                        <input type="number" id="protein" value="150" min="30" max="400" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="carbs">Carbs (g)</label>
+                        <input type="number" id="carbs" value="250" min="50" max="600" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="fat">Fat (g)</label>
+                        <input type="number" id="fat" value="60" min="20" max="200" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-check" id="checkBtn">
+                    🔍 Analyze My Health
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading" style="display: none;">
+            <div class="loading-spinner"></div>
+            <h3>Analyzing your health profile...</h3>
+            <p>Running anomaly detection algorithms</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section">
+            <!-- Health Score Card -->
+            <div id="healthScoreCard" class="health-score-card">
+                <div class="score-label">Health Score</div>
+                <div class="score-value" id="scoreValue">-</div>
+                <div class="score-description" id="scoreDescription">-</div>
+                <span id="anomalyBadge" class="anomaly-badge"></span>
+            </div>
+
+            <!-- Critical Issues -->
+            <div id="criticalSection" style="display: none;">
+                <h2 class="section-title">🚨 Critical Issues</h2>
+                <div id="criticalAlerts" class="alerts-section"></div>
+            </div>
+
+            <!-- Warnings -->
+            <div id="warningsSection" style="display: none;">
+                <h2 class="section-title">⚠️ Warnings</h2>
+                <div id="warningAlerts" class="alerts-section"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div id="recommendationsSection" style="display: none;">
+                <h2 class="section-title">💡 Recommendations</h2>
+                <div id="recommendationAlerts" class="alerts-section"></div>
+            </div>
+
+            <!-- Health Metrics -->
+            <div>
+                <h2 class="section-title">📊 Detailed Health Metrics</h2>
+                <div id="metricsGrid" class="metrics-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        const healthForm = document.getElementById('healthForm');
+        const checkBtn = document.getElementById('checkBtn');
+        const loadingState = document.getElementById('loadingState');
+        const resultsSection = document.getElementById('resultsSection');
+
+        healthForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading
+            checkBtn.disabled = true;
+            checkBtn.textContent = 'Analyzing...';
+            loadingState.style.display = 'block';
+            resultsSection.classList.remove('active');
+
+            // Collect form data
+            const formData = {
+                age: parseInt(document.getElementById('age').value),
+                gender: document.getElementById('gender').value,
+                weight: parseFloat(document.getElementById('weight').value),
+                height: parseInt(document.getElementById('height').value),
+                goal: document.getElementById('goal').value,
+                activity: document.getElementById('activity').value,
+                calories: parseInt(document.getElementById('calories').value),
+                protein: parseInt(document.getElementById('protein').value),
+                carbs: parseInt(document.getElementById('carbs').value),
+                fat: parseInt(document.getElementById('fat').value)
+            };
+
+            try {
+                const response = await fetch('/api/detect-anomalies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to analyze health profile');
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = '🔍 Analyze My Health';
+                loadingState.style.display = 'none';
+            }
+        });
+
+        function displayResults(data) {
+            resultsSection.classList.add('active');
+            
+            const anomaly = data.anomaly_detection;
+            const metrics = data.health_metrics;
+
+            // Health Score Card
+            const scoreCard = document.getElementById('healthScoreCard');
+            document.getElementById('scoreValue').textContent = anomaly.health_score;
+            
+            let severityClass = 'healthy';
+            let description = 'Excellent! Your nutrition profile is healthy.';
+            
+            if (anomaly.severity === 'serious_concerns') {
+                severityClass = 'serious';
+                description = 'Serious concerns detected. Please consult a healthcare provider.';
+            } else if (anomaly.severity === 'moderate_concerns') {
+                severityClass = 'moderate';
+                description = 'Some health concerns detected. Review recommendations below.';
+            } else if (anomaly.severity === 'minor_concerns') {
+                severityClass = 'minor';
+                description = 'Minor concerns. Small adjustments recommended.';
+            }
+            
+            scoreCard.className = `health-score-card ${severityClass}`;
+            document.getElementById('scoreDescription').textContent = description;
+
+            // Anomaly Badge
+            const badge = document.getElementById('anomalyBadge');
+            if (anomaly.is_anomaly) {
+                badge.className = 'anomaly-badge detected';
+                badge.textContent = '⚠️ Anomaly Detected';
+            } else {
+                badge.className = 'anomaly-badge normal';
+                badge.textContent = '✅ Normal Profile';
+            }
+
+            // Critical Issues
+            if (anomaly.critical_issues && anomaly.critical_issues.length > 0) {
+                document.getElementById('criticalSection').style.display = 'block';
+                document.getElementById('criticalAlerts').innerHTML = anomaly.critical_issues.map(issue => `
+                    <div class="alert-card critical">
+                        <div class="alert-icon">${issue.icon}</div>
+                        <div class="alert-content">
+                            <div class="alert-message">${issue.message}</div>
+                            <div class="alert-recommendation">${issue.recommendation}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('criticalSection').style.display = 'none';
+            }
+
+            // Warnings
+            if (anomaly.warnings && anomaly.warnings.length > 0) {
+                document.getElementById('warningsSection').style.display = 'block';
+                document.getElementById('warningAlerts').innerHTML = anomaly.warnings.map(warning => `
+                    <div class="alert-card ${warning.type}">
+                        <div class="alert-icon">${warning.icon}</div>
+                        <div class="alert-content">
+                            <div class="alert-message">${warning.message}</div>
+                            <div class="alert-recommendation">${warning.recommendation}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('warningsSection').style.display = 'none';
+            }
+
+            // Recommendations
+            if (anomaly.recommendations && anomaly.recommendations.length > 0) {
+                document.getElementById('recommendationsSection').style.display = 'block';
+                document.getElementById('recommendationAlerts').innerHTML = anomaly.recommendations.map(rec => `
+                    <div class="alert-card ${rec.type}">
+                        <div class="alert-icon">${rec.icon}</div>
+                        <div class="alert-content">
+                            <div class="alert-message">${rec.message}</div>
+                            <div class="alert-recommendation">${rec.recommendation}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('recommendationsSection').style.display = 'none';
+            }
+
+            // Health Metrics
+            const metricsHtml = [];
+            
+            if (metrics.bmi !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">BMI</div>
+                        <div class="metric-value">${metrics.bmi.toFixed(1)}</div>
+                        <div class="metric-description">${metrics.bmi_category || 'N/A'}</div>
+                    </div>
+                `);
+            }
+
+            if (metrics.bmr !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">BMR</div>
+                        <div class="metric-value">${Math.round(metrics.bmr)}</div>
+                        <div class="metric-description">Basal Metabolic Rate (cal/day)</div>
+                    </div>
+                `);
+            }
+
+            if (metrics.tdee !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">TDEE</div>
+                        <div class="metric-value">${Math.round(metrics.tdee)}</div>
+                        <div class="metric-description">Total Daily Energy Expenditure</div>
+                    </div>
+                `);
+            }
+
+            if (metrics.calorie_status !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">Calorie Status</div>
+                        <div class="metric-value">${metrics.calorie_difference > 0 ? '+' : ''}${Math.round(metrics.calorie_difference)}</div>
+                        <div class="metric-description">${metrics.calorie_status}</div>
+                    </div>
+                `);
+            }
+
+            if (metrics.protein_per_kg !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">Protein per kg</div>
+                        <div class="metric-value">${metrics.protein_per_kg.toFixed(1)}g</div>
+                        <div class="metric-description">${metrics.protein_adequacy || 'N/A'}</div>
+                    </div>
+                `);
+            }
+
+            if (metrics.protein_percent !== undefined) {
+                metricsHtml.push(`
+                    <div class="metric-card">
+                        <div class="metric-label">Protein %</div>
+                        <div class="metric-value">${Math.round(metrics.protein_percent)}%</div>
+                        <div class="metric-description">Of total calories</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Carbs %</div>
+                        <div class="metric-value">${Math.round(metrics.carbs_percent)}%</div>
+                        <div class="metric-description">Of total calories</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Fat %</div>
+                        <div class="metric-value">${Math.round(metrics.fat_percent)}%</div>
+                        <div class="metric-description">Of total calories</div>
+                    </div>
+                `);
+            }
+
+            document.getElementById('metricsGrid').innerHTML = metricsHtml.join('');
+
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+</body>
+</html>

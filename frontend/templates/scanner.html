@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Scanner - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .scanner-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .scanner-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .scanner-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--gradient-bg-light);
+        }
+
+        .upload-area:hover {
+            border-color: var(--secondary-color);
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1) 0%, rgba(80, 200, 120, 0.1) 100%);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--secondary-color);
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.15) 0%, rgba(80, 200, 120, 0.15) 100%);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .upload-text h3 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .upload-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .preview-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+
+        .preview-section.active {
+            display: block;
+        }
+
+        #imagePreview {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient-primary);
+            color: var(--text-light);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--primary-light);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .prediction-card {
+            background: var(--bg-light);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .prediction-card.top {
+            background: var(--gradient-primary);
+            color: var(--text-light);
+            border-left: 5px solid var(--text-light);
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .food-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .confidence-badge {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .nutrition-item {
+            text-align: center;
+        }
+
+        .nutrition-value {
+            font-size: 28px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .nutrition-label {
+            font-size: 12px;
+            opacity: 0.8;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .alternative-predictions {
+            margin-top: 30px;
+        }
+
+        .alternative-predictions h3 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--text-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner" class="active"><i class="fas fa-camera"></i> Food Scanner</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="scanner-container">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="font-size: 42px; margin-bottom: 15px;">
+                📸 <span style="background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Food Scanner</span>
+            </h1>
+            <p style="font-size: 18px; color: var(--text-secondary);">Upload a photo of your meal to get instant nutrition information</p>
+        </div>
+
+        <div class="scanner-grid">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageInput').click()">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">
+                        <h3>Upload Food Image</h3>
+                        <p>Click or drag & drop your food photo here</p>
+                        <p style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);">Supports: JPG, PNG, JPEG</p>
+                    </div>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)">
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section" id="previewSection">
+                <img id="imagePreview" src="" alt="Preview">
+                <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()">
+                    🔍 Analyze Food
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Analyzing your food...</h2>
+            <p>This may take a moment</p>
+        </div>
+    </div>
+
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+</body>
+</html>

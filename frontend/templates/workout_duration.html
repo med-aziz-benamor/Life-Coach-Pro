@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Duration Predictor - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration" class="active"><i class="fas fa-clock"></i> Workout Duration</a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Workout Duration Section -->
+    <section class="calculator-section">
+        <div class="container">
+            <div class="calculator-header">
+                <h1><i class="fas fa-clock"></i> Workout Duration Predictor</h1>
+                <p>Enter your fitness details to predict optimal workout duration</p>
+            </div>
+
+            <div class="calculator-content">
+                <form id="workoutDurationForm" class="nutrition-form">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Personal Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="Sex">Gender</label>
+                                <select id="Sex" name="Sex" required>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Age">Age</label>
+                                <input type="number" id="Age" name="Age" min="18" max="100" value="25" required>
+                                <small>18-100 years</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Height">Height (cm)</label>
+                                <input type="number" id="Height" name="Height" min="140" max="220" value="170" step="0.1" required>
+                                <small>140-220 cm</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Weight">Weight (kg)</label>
+                                <input type="number" id="Weight" name="Weight" min="40" max="200" value="70" step="0.1" required>
+                                <small>40-200 kg</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="BMI">BMI</label>
+                                <input type="number" id="BMI" name="BMI" min="10" max="50" value="24.2" step="0.1" required>
+                                <small>Calculated automatically</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Conditions -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-heartbeat"></i> Health Conditions</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="Hypertension" name="Hypertension">
+                                    Hypertension
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="Diabetes" name="Diabetes">
+                                    Diabetes
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fitness Profile -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-running"></i> Fitness Profile</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="Level">Experience Level</label>
+                                <select id="Level" name="Level" required>
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate" selected>Intermediate</option>
+                                    <option value="Expert">Expert</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Fitness Goal">Fitness Goal</label>
+                                <select id="Fitness Goal" name="Fitness Goal" required>
+                                    <option value="Weight Loss">Weight Loss</option>
+                                    <option value="Muscle Gain">Muscle Gain</option>
+                                    <option value="Cardio Health" selected>Cardio Health</option>
+                                    <option value="General">General Fitness</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Fitness Type">Fitness Type</label>
+                                <select id="Fitness Type" name="Fitness Type" required>
+                                    <option value="Cardio">Cardio</option>
+                                    <option value="Strength" selected>Strength</option>
+                                    <option value="Flexibility">Flexibility</option>
+                                    <option value="HIIT">HIIT</option>
+                                    <option value="Yoga">Yoga</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Cross-Training">Cross-Training</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="Equipment">Equipment</label>
+                                <select id="Equipment" name="Equipment" required>
+                                    <option value="None">None</option>
+                                    <option value="Dumbbells">Dumbbells</option>
+                                    <option value="Bands">Resistance Bands</option>
+                                    <option value="Machines">Machines</option>
+                                    <option value="Full Gym" selected>Full Gym</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="Recommendation">Intensity Recommendation</label>
+                                <select id="Recommendation" name="Recommendation" required>
+                                    <option value="Low">Low Impact</option>
+                                    <option value="Moderate" selected>Moderate</option>
+                                    <option value="High">High Intensity</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="Exercises">Number of Exercises</label>
+                                <input type="number" id="Exercises" name="Exercises" min="1" max="20" value="6" required>
+                                <small>1-20 exercises</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="burn_calories">Target Calories to Burn</label>
+                                <input type="number" id="burn_calories" name="burn_calories" min="50" max="1500" value="300" step="10" required>
+                                <small>50-1500 kcal</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-clock"></i> Predict Workout Duration
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Calculating optimal workout duration...</p>
+                </div>
+
+                <!-- Results Container -->
+                <div id="resultsContainer" class="results-container" style="display: none;">
+                    <div class="results-header">
+                        <h2><i class="fas fa-stopwatch"></i> Your Predicted Workout Duration</h2>
+                    </div>
+
+                    <!-- Main Duration Card -->
+                    <div class="info-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 2rem;">
+                        <div style="text-align: center;">
+                            <h2 style="font-size: 3rem; margin: 0; color: white;">
+                                <i class="fas fa-clock"></i>
+                                <span id="predictedDuration">0</span>
+                            </h2>
+                            <p style="font-size: 1.2rem; margin: 0.5rem 0 0 0; opacity: 0.9;" id="interpretation">Loading...</p>
+                            <div style="margin-top: 1rem; padding: 0.5rem 1rem; background: rgba(255,255,255,0.2); border-radius: 20px; display: inline-block;">
+                                <span style="font-weight: 600;">Confidence: </span>
+                                <span id="confidenceLevel">High</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Info -->
+                    <div id="modelInfo" class="info-card" style="margin-bottom: 2rem;">
+                        <h3><i class="fas fa-info-circle"></i> Model Information</h3>
+                        <div class="results-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                            <div>
+                                <strong>Model Type:</strong>
+                                <p id="modelType">RandomForest Regressor</p>
+                            </div>
+                            <div>
+                                <strong>Accuracy (R²):</strong>
+                                <p id="modelAccuracy">-</p>
+                            </div>
+                            <div>
+                                <strong>RMSE:</strong>
+                                <p id="modelRMSE">-</p>
+                            </div>
+                            <div>
+                                <strong>MAE:</strong>
+                                <p id="modelMAE">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="recommendations-section">
+                        <h3><i class="fas fa-lightbulb"></i> Personalized Recommendations</h3>
+                        <div id="recommendationsList" class="recommendations-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Life Coach Pro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/workout_duration.js') }}"></script>
+    <script>
+        // Auto-calculate BMI
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('Height').value);
+            const weight = parseFloat(document.getElementById('Weight').value);
+            
+            if (height && weight) {
+                const heightInMeters = height / 100;
+                const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+                document.getElementById('BMI').value = bmi;
+            }
+        }
+
+        // Add event listeners for auto-calculation
+        document.getElementById('Height').addEventListener('input', calculateBMI);
+        document.getElementById('Weight').addEventListener('input', calculateBMI);
+        
+        // Calculate BMI on page load
+        window.addEventListener('load', calculateBMI);
+    </script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+</body>
+</html>

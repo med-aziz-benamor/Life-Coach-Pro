@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="home.title">Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu nav-links">
+                <li><a href="/" class="active" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/my-dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.myDashboard">My Dashboard</span></a></li>
+                        <li><a href="/dashboard"><i class="fas fa-chart-bar"></i> <span data-i18n="nav.analytics">Analytics</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-cube"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                        <li><a href="/profile"><i class="fas fa-user-circle"></i> <span data-i18n="nav.profile">Profile</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Your AI-Powered<br>
+                    <span class="gradient-text">Fitness & Nutrition</span><br>
+                    Coach
+                </h1>
+                <p class="hero-subtitle">
+                    Your personal AI coach powered by advanced machine learning.
+                    Get personalized plans trained on 12,000+ profiles. Start your journey in less than 2 minutes! 🚀
+                </p>
+                <div class="hero-buttons">
+                    <a href="/calculator" class="btn btn-primary">
+                        <i class="fas fa-rocket"></i> Get My Personalized Plan
+                    </a>
+                    <a href="/chat" class="btn btn-secondary">
+                        <i class="fas fa-comments"></i> Talk to AI Coach
+                    </a>
+                </div>
+                
+                {% if models_loaded %}
+                <div class="status-badge success">
+                    <i class="fas fa-check-circle"></i> ML Models Active
+                </div>
+                {% else %}
+                <div class="status-badge warning">
+                    <i class="fas fa-exclamation-triangle"></i> Demo Mode
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="hero-image">
+                <div class="floating-card">
+                    <i class="fas fa-heartbeat"></i>
+                    <div>
+                        <h3>12,000+</h3>
+                        <p>Training Profiles</p>
+                    </div>
+                </div>
+                <div class="floating-card">
+                    <i class="fas fa-brain"></i>
+                    <div>
+                        <h3>4 ML Models</h3>
+                        <p>Deep Learning</p>
+                    </div>
+                </div>
+                <div class="floating-card">
+                    <i class="fas fa-bullseye"></i>
+                    <div>
+                        <h3>95%+</h3>
+                        <p>Accuracy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start Section -->
+    <section class="quick-start-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>What would you like to do today?</h2>
+                <p>Choose your path to better health</p>
+            </div>
+            
+            <div class="quick-start-grid">
+                <div class="start-card nutrition-card">
+                    <div class="card-icon">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <h3>Nutrition Planning</h3>
+                    <p>Get personalized calorie and macro targets based on your goals</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> AI-powered calculations</li>
+                        <li><i class="fas fa-check"></i> Personalized meal plans</li>
+                        <li><i class="fas fa-check"></i> Macro breakdown</li>
+                    </ul>
+                    <a href="/calculator" class="card-btn">Start Planning <i class="fas fa-arrow-right"></i></a>
+                </div>
+                
+                <div class="start-card fitness-card">
+                    <div class="card-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h3>Fitness Coaching</h3>
+                    <p>Optimize your workout routine with science-backed recommendations</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Workout duration optimizer</li>
+                        <li><i class="fas fa-check"></i> Exercise recommendations</li>
+                        <li><i class="fas fa-check"></i> Progress tracking</li>
+                    </ul>
+                    <a href="/workout-duration" class="card-btn">Plan Workout <i class="fas fa-arrow-right"></i></a>
+                </div>
+                
+                <div class="start-card health-card">
+                    <div class="card-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>Health Monitoring</h3>
+                    <p>Assess your health risks and get preventive care recommendations</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Diabetes risk assessment</li>
+                        <li><i class="fas fa-check"></i> Anomaly detection</li>
+                        <li><i class="fas fa-check"></i> Health insights</li>
+                    </ul>
+                    <a href="/diabetes" class="card-btn">Check Health <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            
+            <div class="quick-action-footer">
+                <p>💬 Need guidance? <a href="/chat" class="inline-link">Chat with our AI Coach</a> | 📊 Have data already? <a href="/dashboard" class="inline-link">Go to Dashboard</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h3>1. Enter Your Profile</h3>
+                    <p>Provide your age, height, weight, activity level, and fitness goals</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>2. AI Analysis</h3>
+                    <p>Our ML models analyze your data using K-Means clustering and regression</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>3. Get Your Plan</h3>
+                    <p>Receive personalized calorie targets and macro breakdowns</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <h3>4. Validation</h3>
+                    <p>Coherence model ensures your plan is safe and effective</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>12,000+</h3>
+                    <p>Training Profiles</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-project-diagram"></i>
+                    <h3>4 Clusters</h3>
+                    <p>User Segments</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-cogs"></i>
+                    <h3>4 Models</h3>
+                    <p>ML Algorithms</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-bullseye"></i>
+                    <h3>95%+</h3>
+                    <p>Accuracy Rate</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to Transform Your Fitness Journey?</h2>
+            <p>Get started with your personalized nutrition plan in seconds</p>
+            <a href="/calculator" class="btn btn-primary btn-lg">
+                <i class="fas fa-rocket"></i> Start Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Life Coach Pro</span>
+                </div>
+                <p>Powered by Advanced Machine Learning</p>
+                <div class="footer-links">
+                    <a href="/about">About</a>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/calculator">Calculator</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Life Coach Pro. Built with ❤️ and ML</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

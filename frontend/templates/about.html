@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-user-circle"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" class="active" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- About Section -->
+    <section class="features" style="padding-top: 100px;">
+        <div class="container">
+            <h1 class="section-title">About Life Coach Pro</h1>
+            
+            <div class="feature-card" style="max-width: 800px; margin: 0 auto 40px; text-align: left;">
+                <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+                    <i class="fas fa-robot"></i> What is Life Coach Pro?
+                </h2>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #636E72;">
+                    Life Coach Pro is an advanced machine learning system designed to provide
+                    personalized nutrition recommendations based on your unique profile. Our system
+                    analyzes over 12,000 nutrition profiles to deliver accurate, science-backed guidance
+                    for achieving your fitness goals.
+                </p>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 60px;">Our Technology</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E53);">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h3>K-Means Clustering</h3>
+                    <p>Segments users into 4 distinct groups based on activity level, goals, and body metrics for targeted recommendations.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #4ECDC4, #44A08D);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Multi-Target Regression</h3>
+                    <p>Predicts daily calorie targets, protein, carbohydrates, and fat requirements using Decision Tree models.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #FFE66D, #FFA500);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Coherence Validation</h3>
+                    <p>Gradient Boosting classifier ensures nutrition plans are scientifically sound and safe for your profile.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #A8E6CF, #3EECAC);">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Preprocessing Pipeline</h3>
+                    <p>Automated data transformation and feature engineering for optimal model performance.</p>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 60px;">Model Performance</h2>
+            
+            <div class="feature-card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+                <div class="results-grid" style="margin-bottom: 0;">
+                    <div class="stat-card">
+                        <i class="fas fa-bullseye" style="color: var(--success-color);"></i>
+                        <h3 style="color: var(--dark-color);">95%+</h3>
+                        <p style="color: #636E72;">Model Accuracy</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users" style="color: var(--primary-color);"></i>
+                        <h3 style="color: var(--dark-color);">12,000</h3>
+                        <p style="color: #636E72;">Training Profiles</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-cogs" style="color: var(--secondary-color);"></i>
+                        <h3 style="color: var(--dark-color);">4</h3>
+                        <p style="color: #636E72;">ML Models</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 60px;">How to Use</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 style="color: var(--primary-color);">Step 1</h3>
+                    <p>Navigate to the <strong>Calculator</strong> page and enter your profile information including age, height, weight, and fitness goals.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 style="color: var(--primary-color);">Step 2</h3>
+                    <p>Click "Generate My Plan" and wait for our AI to analyze your data using multiple machine learning models.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 style="color: var(--primary-color);">Step 3</h3>
+                    <p>Review your personalized nutrition targets, macronutrient breakdown, and user cluster classification.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 style="color: var(--primary-color);">Step 4</h3>
+                    <p>Check the coherence validation to ensure your plan is scientifically sound and safe to follow.</p>
+                </div>
+            </div>
+
+            <div class="feature-card" style="max-width: 700px; margin: 60px auto; background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); color: white;">
+                <h2 style="margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-triangle"></i> Important Disclaimer
+                </h2>
+                <p style="font-size: 1rem; line-height: 1.8;">
+                    Life Coach Pro provides general nutrition guidance based on machine learning models.
+                    This tool is NOT a substitute for professional medical or nutritional advice. Always consult
+                    with a qualified healthcare provider or registered dietitian before making significant changes
+                    to your diet or exercise routine, especially if you have any medical conditions.
+                </p>
+            </div>
+
+            <div style="text-align: center; margin-top: 60px;">
+                <a href="/calculator" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calculator"></i> Try the Calculator
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Life Coach Pro</span>
+                </div>
+                <p>Powered by Advanced Machine Learning</p>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Life Coach Pro</p>
+            </div>
+        </div>
+    </footer>
+
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

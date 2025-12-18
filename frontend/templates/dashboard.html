@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Life Coach Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.plotly.com/plotly-latest.min.js"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--gradient-primary);
+            color: var(--text-light);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-container.half {
+            grid-column: span 1;
+        }
+
+        @media (min-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .chart-container.full {
+                grid-column: span 2;
+            }
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        .gradient-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-placeholder {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <span>Life Coach Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.getStarted">Get Started</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/chat"><i class="fas fa-comments"></i> <span data-i18n="nav.aiCoach">AI Coach Chat</span></a></li>
+                        <li><a href="/calculator"><i class="fas fa-calculator"></i> <span data-i18n="nav.calculator">Nutrition Calculator</span></a></li>
+                        <li><a href="/scanner"><i class="fas fa-camera"></i> <span data-i18n="nav.scanner">Food Scanner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span data-i18n="nav.tools">Tools</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/diabetes"><i class="fas fa-heartbeat"></i> <span data-i18n="nav.diabetes">Diabetes Risk Check</span></a></li>
+                        <li><a href="/workout-duration"><i class="fas fa-clock"></i> <span data-i18n="nav.workoutDuration">Workout Duration</span></a></li>
+                        <li><a href="/health-check"><i class="fas fa-shield-alt"></i> <span data-i18n="nav.healthCheck">Health Check</span></a></li>
+                        <li><a href="/workout"><i class="fas fa-dumbbell"></i> <span data-i18n="nav.workoutPlanner">Workout Planner</span></a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-dropdown">
+                    <a href="#" class="dropdown-toggle active">
+                        <span data-i18n="nav.track">Track</span> <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/my-dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="nav.myDashboard">My Dashboard</span></a></li>
+                        <li><a href="/dashboard" class="active"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                        <li><a href="/progress"><i class="fas fa-trophy"></i> <span data-i18n="nav.progress">Progress</span></a></li>
+                        <li><a href="/my-hub"><i class="fas fa-cube"></i> <span data-i18n="nav.myHub">My Hub</span></a></li>
+                        <li><a href="/profile"><i class="fas fa-user-circle"></i> <span data-i18n="nav.profile">Profile</span></a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="/about" data-i18n="nav.about">About</a></li>
+            </ul>
+            
+                        
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <!-- Language Switcher -->
+            <div class="language-switcher">
+                <button class="language-btn">
+                    <span class="flag">🇬🇧</span>
+                    <span class="current-lang">English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="page-header">
+            <h1>📊 <span class="gradient-text">Analytics Dashboard</span></h1>
+            <p>Comprehensive insights from {{ stats.total_profiles|default(0) }} user profiles</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value">{{ stats.total_profiles|default(0) }}</div>
+                <div class="stat-label">Total Profiles</div>
+            </div>
+            
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value">{{ stats.avg_age|default(0) }}</div>
+                <div class="stat-label">Avg Age (years)</div>
+            </div>
+            
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value">{{ stats.avg_calories|default(0)|int }}</div>
+                <div class="stat-label">Avg Calories</div>
+            </div>
+            
+            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="stat-icon">🥩</div>
+                <div class="stat-value">{{ stats.avg_protein|default(0)|int }}g</div>
+                <div class="stat-label">Avg Protein</div>
+            </div>
+            
+            <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <div class="stat-icon">🌾</div>
+                <div class="stat-value">{{ stats.avg_carbs|default(0)|int }}g</div>
+                <div class="stat-label">Avg Carbs</div>
+            </div>
+            
+            <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                <div class="stat-icon">🥑</div>
+                <div class="stat-value">{{ stats.avg_fat|default(0)|int }}g</div>
+                <div class="stat-label">Avg Fat</div>
+            </div>
+        </div>
+
+        <!-- Visualizations -->
+        <div class="charts-grid">
+            <!-- Cluster Distribution -->
+            <div class="chart-container half">
+                <div id="clusterChart"></div>
+            </div>
+
+            <!-- Goal Distribution -->
+            <div class="chart-container half">
+                <div id="goalChart"></div>
+            </div>
+
+            <!-- Age vs Calories Scatter -->
+            <div class="chart-container full">
+                <div id="ageCaloriesChart"></div>
+            </div>
+
+            <!-- Macro Distribution -->
+            <div class="chart-container full">
+                <div id="macroChart"></div>
+            </div>
+
+            <!-- Nutrition Distribution -->
+            <div class="chart-container full">
+                <div id="nutritionChart"></div>
+            </div>
+
+            <!-- BMI Distribution -->
+            <div class="chart-container half">
+                <div id="bmiChart"></div>
+            </div>
+
+            <!-- Gender Comparison -->
+            <div class="chart-container half">
+                <div id="genderChart"></div>
+            </div>
+
+            <!-- Activity Level Breakdown -->
+            <div class="chart-container full">
+                <div id="activityChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Render all Plotly charts
+        const charts = {{ charts|tojson|safe }} || {};
+        
+        // Cluster Distribution
+        if (charts.cluster_dist) {
+            Plotly.newPlot('clusterChart', JSON.parse(charts.cluster_dist).data, JSON.parse(charts.cluster_dist).layout, {responsive: true});
+        }
+
+        // Goal Distribution
+        if (charts.goal_dist) {
+            Plotly.newPlot('goalChart', JSON.parse(charts.goal_dist).data, JSON.parse(charts.goal_dist).layout, {responsive: true});
+        }
+
+        // Age vs Calories
+        if (charts.age_calories) {
+            Plotly.newPlot('ageCaloriesChart', JSON.parse(charts.age_calories).data, JSON.parse(charts.age_calories).layout, {responsive: true});
+        }
+
+        // Macro Distribution
+        if (charts.macro_by_goal) {
+            Plotly.newPlot('macroChart', JSON.parse(charts.macro_by_goal).data, JSON.parse(charts.macro_by_goal).layout, {responsive: true});
+        }
+
+        // Nutrition Distribution
+        if (charts.nutrition_dist) {
+            Plotly.newPlot('nutritionChart', JSON.parse(charts.nutrition_dist).data, JSON.parse(charts.nutrition_dist).layout, {responsive: true});
+        }
+
+        // BMI Distribution
+        if (charts.bmi_dist) {
+            Plotly.newPlot('bmiChart', JSON.parse(charts.bmi_dist).data, JSON.parse(charts.bmi_dist).layout, {responsive: true});
+        }
+
+        // Gender Comparison
+        if (charts.gender_comparison) {
+            Plotly.newPlot('genderChart', JSON.parse(charts.gender_comparison).data, JSON.parse(charts.gender_comparison).layout, {responsive: true});
+        }
+
+        // Activity Breakdown
+        if (charts.activity_breakdown) {
+            Plotly.newPlot('activityChart', JSON.parse(charts.activity_breakdown).data, JSON.parse(charts.activity_breakdown).layout, {responsive: true});
+        }
+
+        // Make charts responsive on window resize
+        window.addEventListener('resize', function() {
+            Plotly.Plots.resize('clusterChart');
+            Plotly.Plots.resize('goalChart');
+            Plotly.Plots.resize('ageCaloriesChart');
+            Plotly.Plots.resize('macroChart');
+            Plotly.Plots.resize('nutritionChart');
+            Plotly.Plots.resize('bmiChart');
+            Plotly.Plots.resize('genderChart');
+            Plotly.Plots.resize('activityChart');
+        });
+    </script>
+
+        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>    <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
