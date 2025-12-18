@@ -72,6 +72,15 @@ class DiabetesPredictor:
             metadata_path = self.model_dir / 'model_metadata.json'
             
             logger.info(f"Loading diabetes models from {self.model_dir}")
+            logger.info(f"XGBoost path: {xgb_path}, exists: {xgb_path.exists()}")
+            logger.info(f"KMeans path: {kmeans_path}, exists: {kmeans_path.exists()}")
+            logger.info(f"Scaler path: {scaler_path}, exists: {scaler_path.exists()}")
+            
+            # List directory contents for debugging
+            if self.model_dir.exists():
+                logger.info(f"Directory contents: {list(self.model_dir.iterdir())}")
+            else:
+                logger.error(f"Model directory does not exist: {self.model_dir}")
             
             # Load XGBoost model
             with open(xgb_path, 'rb') as f:
