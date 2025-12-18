@@ -48,6 +48,11 @@ def download_models():
     """Download all required models from HF Hub"""
     print("🔄 Checking and downloading models from Hugging Face Hub...")
     
+    # Ensure we're in the app root directory
+    app_root = Path(__file__).parent.absolute()
+    os.chdir(app_root)
+    print(f"📂 Working directory: {os.getcwd()}")
+    
     # Get token from environment (for private repos)
     token = os.environ.get("HF_TOKEN")
     if token:
@@ -87,6 +92,36 @@ def download_models():
     
     print(f"\n📊 Summary: {downloaded} downloaded, {skipped} skipped")
     print("✅ Model download complete!\n")
+    
+    # Verify critical files exist
+    print("🔍 Verifying downloaded files...")
+    critical_files = [
+        "data/models/diabetes/xgboost_model.pkl",
+        "data/models/diabetes/kmeans_model.pkl",
+        "data/models/diabetes/scaler.pkl",
+        "data/models/workout_duration/random_forest_model.pkl"
+    ]
+    
+    for file_path in critical_files:
+        full_path = Path(file_path)
+        abs_path = full_path.absolute()
+        if full_path.exists():
+            print(f"  ✅ {file_path} (absolute: {abs_path})")
+        else:
+            print(f"  ❌ {file_path} NOT FOUND (checked: {abs_path})")
+    
+    # List what's actually in the directories
+    print("\n📁 Actual directory contents:")
+    dirs_to_check = ["data/models/diabetes", "data/models/workout_duration"]
+    for dir_path in dirs_to_check:
+        p = Path(dir_path)
+        if p.exists():
+            files = list(p.iterdir())
+            print(f"  {dir_path}: {len(files)} files")
+            for f in files:
+                print(f"    - {f.name}")
+        else:
+            print(f"  {dir_path}: DIRECTORY NOT FOUND")
 
 
 if __name__ == "__main__":
