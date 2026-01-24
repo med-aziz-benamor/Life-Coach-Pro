@@ -469,14 +469,32 @@ class RiskAgent(BaseAgent):
     Responsibilities:
     - Monitor request frequency
     - Detect rapid credit consumption
-    - Identify bot-like behavior
+    - Identify bot-like behavior (enhanced with behavioral biometrics)
     - Flag suspicious patterns
     - Block abusive users
+    
+    Enhanced Features (from Eya's Trust Score Engine):
+    - Typing speed analysis (bot detection)
+    - Backspace rate monitoring (human vs bot)
+    - Form field timing analysis
+    - Paste event tracking
+    - Time-of-day risk assessment
     """
 
     def __init__(self):
         super().__init__("RiskAgent")
         self.rate_limits = {}  # user_uuid -> list of timestamps
+        
+        # Behavioral biometrics thresholds (from Eya's research)
+        self.TYPING_SPEED_BOT_THRESHOLD = 50  # ms - too fast indicates bot
+        self.TYPING_SPEED_NORMAL_MIN = 80     # ms
+        self.TYPING_SPEED_NORMAL_MAX = 350    # ms
+        self.BACKSPACE_RATE_NORMAL_MIN = 0.02  # 2%
+        self.BACKSPACE_RATE_NORMAL_MAX = 0.15  # 15%
+        self.FIELD_TIME_BOT_THRESHOLD = 0.5    # seconds - too fast
+        self.FIELD_TIME_NORMAL_MIN = 1.0       # seconds
+        self.PASTE_COUNT_SUSPICIOUS = 3        # more than 3 pastes is suspicious
+        self.RISKY_HOURS = range(1, 6)         # 1am-5am
 
     def setup_subscriptions(self):
         """Subscribe to all credit events."""
@@ -486,10 +504,16 @@ class RiskAgent(BaseAgent):
     def process_event(self, event: AgentEvent) -> Optional[AgentEvent]:
         """Analyze credit consumption for abuse patterns."""
         user_uuid = event.data.get('user_uuid')
+        metadata = event.data.get('metadata', {})
 
         user = AnonymousUser.query.filter_by(user_uuid=user_uuid).first()
         if not user:
             return None
+
+        # NEW: Check behavioral biometrics if available in metadata
+        biometric_abuse = self._check_behavioral_biometrics(user, metadata)
+        if biometric_abuse:
+            return biometric_abuse
 
         # Check rapid consumption
         one_minute_ago = datetime.utcnow() - timedelta(minutes=1)
@@ -552,6 +576,78 @@ class RiskAgent(BaseAgent):
                     'requests_in_10sec': len(self.rate_limits[user_uuid]),
                     'threshold': 15
                 })
+
+    def _check_behavioral_biometrics(self, user: AnonymousUser, metadata: Dict) -> Optional[AgentEvent]:
+        """
+        Check behavioral biometrics for bot-like behavior.
+        
+        Integrated from Eya's Trust Score Engine.
+        Analyzes typing patterns, form interaction, and timing signals.
+        """
+        suspicion_score = 0
+        flags = []
+        
+        # 1. Typing speed analysis
+        typing_speed = metadata.get('typing_speed_ms')
+        if typing_speed is not None:
+            if typing_speed < self.TYPING_SPEED_BOT_THRESHOLD:
+                suspicion_score += 30
+                flags.append(f'bot_typing_speed:{typing_speed}ms')
+            elif typing_speed < self.TYPING_SPEED_NORMAL_MIN or typing_speed > self.TYPING_SPEED_NORMAL_MAX:
+                suspicion_score += 10
+                flags.append(f'abnormal_typing:{typing_speed}ms')
+        
+        # 2. Backspace rate (humans make mistakes, bots don't)
+        backspace_rate = metadata.get('backspace_rate')
+        if backspace_rate is not None:
+            if backspace_rate == 0.0:
+                suspicion_score += 25
+                flags.append('zero_backspace_rate')
+            elif backspace_rate < self.BACKSPACE_RATE_NORMAL_MIN or backspace_rate > self.BACKSPACE_RATE_NORMAL_MAX:
+                suspicion_score += 10
+                flags.append(f'abnormal_backspace:{backspace_rate:.2%}')
+        
+        # 3. Field time (how long spent on each form field)
+        field_time = metadata.get('field_time_avg_s')
+        if field_time is not None:
+            if field_time < self.FIELD_TIME_BOT_THRESHOLD:
+                suspicion_score += 25
+                flags.append(f'bot_field_time:{field_time}s')
+            elif field_time < self.FIELD_TIME_NORMAL_MIN:
+                suspicion_score += 10
+                flags.append(f'fast_field_time:{field_time}s')
+        
+        # 4. Paste count (excessive pasting is suspicious)
+        paste_count = metadata.get('paste_count', 0)
+        if paste_count > self.PASTE_COUNT_SUSPICIOUS:
+            suspicion_score += 20
+            flags.append(f'excessive_pasting:{paste_count}')
+        
+        # 5. Time of day (1am-5am is riskier for fraud)
+        hour_of_day = metadata.get('hour_of_day')
+        if hour_of_day is not None and hour_of_day in self.RISKY_HOURS:
+            suspicion_score += 15
+            flags.append(f'risky_hour:{hour_of_day}h')
+        
+        # If suspicion score is high enough, flag as bot-like behavior
+        if suspicion_score >= 50:  # High confidence bot detection
+            return self._handle_abuse(user, 'bot_behavior_detected', {
+                'suspicion_score': suspicion_score,
+                'flags': flags,
+                'typing_speed_ms': typing_speed,
+                'backspace_rate': backspace_rate,
+                'field_time_avg_s': field_time,
+                'paste_count': paste_count,
+                'hour_of_day': hour_of_day
+            })
+        elif suspicion_score >= 30:  # Medium suspicion - log but don't block
+            self.log_decision('SuspiciousBehavior', {
+                'user_uuid': user.user_uuid,
+                'suspicion_score': suspicion_score,
+                'flags': flags
+            })
+        
+        return None
 
     def _handle_abuse(self, user: AnonymousUser, abuse_type: str, details: Dict) -> AgentEvent:
         """Handle detected abuse."""
