@@ -260,7 +260,8 @@ class CreditAgent(BaseAgent):
                 'action_type': action_type,
                 'credits_consumed': cost,
                 'new_balance': user.credit_balance,
-                'approved': True
+                'approved': True,
+                'metadata': original_event.data.get('metadata', {})  # Pass through behavioral biometrics
             },
             correlation_id=original_event.event_id
         )
