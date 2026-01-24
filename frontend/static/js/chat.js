@@ -126,6 +126,12 @@ async function sendMessage(event) {
     showTypingIndicator();
     
     try {
+        // Check if FUTC is initialized
+        if (typeof futc === 'undefined' || !futc || !futc.userUUID) {
+            console.error('FUTC not initialized. Proceeding without credit check.');
+            // Continue without FUTC (for backward compatibility)
+        }
+        
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: {
@@ -133,17 +139,34 @@ async function sendMessage(event) {
             },
             body: JSON.stringify({
                 message: message,
+                user_uuid: futc && futc.userUUID ? futc.userUUID : null,  // Add FUTC user UUID
                 use_rag: true,
                 max_tokens: 200,
                 temperature: 0.7
             })
         });
         
+        const data = await response.json();
+        
+        // Handle insufficient credits (402 Payment Required)
+        if (response.status === 402) {
+            hideTypingIndicator();
+            console.warn('Insufficient credits:', data);
+            
+            // Show error message to user
+            addMessage(`⚠️ Insufficient credits! You need ${data.required || 1} credit(s) to use the chatbot. Current balance: ${data.balance || 0}`, 'bot');
+            
+            // Show checkout modal if FUTC is available
+            if (futc && typeof futc.showCheckout === 'function') {
+                await futc.showCheckout();
+            }
+            
+            return;
+        }
+        
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
-        const data = await response.json();
         
         // Remove typing indicator
         hideTypingIndicator();

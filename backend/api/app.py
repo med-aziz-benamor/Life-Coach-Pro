@@ -28,6 +28,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../..'))
 from backend.database import db, init_db
 from backend.api.routes.auth_routes import auth_bp
 from backend.api.routes.data_routes import data_bp
+from backend.futc.orchestrator import get_orchestrator
+from backend.api.routes.futc_routes import futc_bp
 
 # LLM imports (lazy loading to avoid startup delay)
 LLM_AVAILABLE = False
@@ -112,6 +114,8 @@ init_db(app)
 # Register blueprints
 app.register_blueprint(auth_bp)
 app.register_blueprint(data_bp)
+app.register_blueprint(futc_bp)
+print("✅ FUTC routes registered at /api/futc/*")
 
 # ============================================
 # Load ML Models on Startup
@@ -679,6 +683,30 @@ def chat_api():
         
         if not message:
             return jsonify({'error': 'Message is required'}), 400
+        
+        # FUTC: Check and consume credits
+        user_uuid = data.get('user_uuid')
+        if user_uuid:
+            futc = get_orchestrator()
+            
+            # Determine complexity based on query length
+            action_type = 'ChatbotQueryComplex' if len(message) > 100 else 'ChatbotQuerySimple'
+            
+            credit_check = futc.check_and_consume_credits(
+                user_uuid=user_uuid,
+                action_type=action_type,
+                metadata={'query_length': len(message), 'message': message[:50]}
+            )
+            
+            if not credit_check['approved']:
+                return jsonify({
+                    'error': 'insufficient_credits',
+                    'message': 'Not enough credits to process this request',
+                    'balance': credit_check['balance'],
+                    'trust_level': credit_check['trust_level'],
+                    'required': credit_check.get('required', 1),
+                    'checkout_config': credit_check.get('checkout_config', {})
+                }), 402  # Payment Required status code
         
         # Get user from session or token (optional authentication)
         from backend.auth import get_current_user

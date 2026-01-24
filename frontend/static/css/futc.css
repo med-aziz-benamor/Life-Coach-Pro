@@ -1,0 +1,332 @@
+/**
+ * FUTC - First-Use Trust Credits Styles
+ * =====================================
+ * Styling for credit meter, trust indicators, and checkout modal.
+ */
+
+/* ===== Credit Meter in Navigation ===== */
+.futc-credit-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg, rgba(255, 255, 255, 0.1));
+    border-radius: 20px;
+    padding: 6px 12px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.2));
+}
+
+.futc-credit-meter:hover {
+    background: var(--card-hover-bg, rgba(255, 255, 255, 0.15));
+    transform: scale(1.02);
+}
+
+.futc-trust-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #f59e0b; /* Default MEDIUM */
+    box-shadow: 0 0 6px currentColor;
+    transition: background-color 0.3s ease;
+}
+
+.futc-credit-icon {
+    color: #fbbf24;
+    font-size: 14px;
+}
+
+.futc-credit-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.futc-credit-balance {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-color, #fff);
+    line-height: 1;
+}
+
+.futc-credit-bar {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.futc-credit-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    border-radius: 2px;
+    transition: width 0.5s ease, background-color 0.3s ease;
+    width: 100%;
+}
+
+/* ===== Checkout Modal ===== */
+.futc-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.futc-modal-content {
+    background: var(--card-bg, #1e293b);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    animation: slideUp 0.3s ease;
+    color: var(--text-color, #fff);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.futc-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-muted, #94a3b8);
+    transition: color 0.2s ease;
+}
+
+.futc-modal-close:hover {
+    color: #ef4444;
+}
+
+.futc-modal-content h2 {
+    margin: 0 0 16px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--heading-color, #fff);
+}
+
+.futc-checkout-message {
+    margin-bottom: 24px;
+    color: var(--text-muted, #94a3b8);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* ===== Trust Badge ===== */
+.futc-trust-badge {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.futc-trust-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.futc-trust-level.low {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.futc-trust-level.medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.futc-trust-level.high {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* ===== Credit Packages ===== */
+.futc-credit-packages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.futc-package {
+    background: var(--input-bg, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.futc-package:hover {
+    border-color: var(--primary-color, #6366f1);
+    transform: translateY(-2px);
+}
+
+.futc-package.recommended {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.futc-package h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--heading-color, #fff);
+}
+
+.futc-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color, #6366f1);
+    margin: 8px 0 16px 0;
+}
+
+.futc-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #10b981;
+    color: white;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.futc-package button {
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--primary-color, #6366f1);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.futc-package button:hover {
+    background: var(--primary-hover, #4f46e5);
+    transform: scale(1.02);
+}
+
+.futc-package.recommended button {
+    background: #10b981;
+}
+
+.futc-package.recommended button:hover {
+    background: #059669;
+}
+
+/* ===== Verification Messages ===== */
+.futc-verification,
+.futc-captcha {
+    padding: 12px 16px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 8px;
+    margin-top: 16px;
+    text-align: center;
+}
+
+.futc-verification p,
+.futc-captcha p {
+    margin: 0;
+    color: #f59e0b;
+    font-size: 14px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .futc-credit-meter {
+        padding: 4px 8px;
+    }
+
+    .futc-credit-balance {
+        font-size: 12px;
+    }
+
+    .futc-credit-bar {
+        width: 30px;
+    }
+
+    .futc-credit-packages {
+        grid-template-columns: 1fr;
+    }
+
+    .futc-modal-content {
+        padding: 24px 16px;
+    }
+}
+
+/* ===== Light Theme Overrides ===== */
+[data-theme="light"] .futc-credit-meter {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .futc-credit-meter:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .futc-credit-balance {
+    color: #1e293b;
+}
+
+[data-theme="light"] .futc-credit-bar {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .futc-modal-content {
+    background: #fff;
+    color: #1e293b;
+}
+
+[data-theme="light"] .futc-checkout-message {
+    color: #64748b;
+}
+
+[data-theme="light"] .futc-package {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+[data-theme="light"] .futc-package h3 {
+    color: #1e293b;
+}

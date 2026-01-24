@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -60,7 +61,21 @@
                 
                 <li><a href="/about" data-i18n="nav.about">About</a></li>
             </ul>
-            
+
+            <!-- FUTC Credit Meter -->
+            <div class="futc-credit-meter" id="credit-meter" title="Your trust credits">
+                <div class="futc-trust-dot" id="trust-indicator"></div>
+                <div class="futc-credit-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="futc-credit-info">
+                    <span class="futc-credit-balance" id="credit-balance">--</span>
+                    <div class="futc-credit-bar">
+                        <div class="futc-credit-fill" id="credit-fill"></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Theme Toggle -->
             <div class="theme-toggle">
                 <i class="fas fa-sun"></i>
@@ -320,6 +335,24 @@
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
     <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
     <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-client.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- FUTC Initialization -->
+    <script>
+        // Initialize FUTC client when DOM is ready
+        let futc;
+        document.addEventListener('DOMContentLoaded', async function() {
+            futc = new FUTCClient({
+                onCreditChange: (balance, consumed) => {
+                    console.log(`Credits updated: ${balance} (consumed: ${consumed})`);
+                },
+                onCheckout: (config) => {
+                    console.log('Checkout triggered:', config.friction_level);
+                }
+            });
+            await futc.initialize();
+        });
+    </script>
 </body>
 </html>

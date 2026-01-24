@@ -1,0 +1,34 @@
+<!-- FUTC Scripts Include -->
+<script src="{{ url_for('static', filename='js/futc-client.js') }}"></script>
+<script>
+    // Initialize FUTC client when DOM is ready
+    let futc;
+    document.addEventListener('DOMContentLoaded', async function() {
+        futc = new FUTCClient({
+            onCreditChange: (balance, consumed) => {
+                console.log(`Credits updated: ${balance} (consumed: ${consumed})`);
+            },
+            onCheckout: (config) => {
+                console.log('Checkout triggered:', config.friction_level);
+            }
+        });
+        await futc.initialize();
+    });
+
+    /**
+     * Helper function to consume credits before premium actions.
+     * Use this in your feature code:
+     *
+     * const approved = await consumeFUTCCredits('ChatbotQuerySimple');
+     * if (approved) {
+     *     // Execute your premium feature
+     * }
+     */
+    async function consumeFUTCCredits(actionType, metadata = {}) {
+        if (!futc || !futc.isInitialized) {
+            console.error('FUTC not initialized');
+            return false;
+        }
+        return await futc.consumeCredits(actionType, metadata);
+    }
+</script>

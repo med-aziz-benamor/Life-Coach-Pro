@@ -310,8 +310,12 @@ def init_db(app):
     db.init_app(app)
     with app.app_context():
         try:
+            # Import FUTC models to register them with SQLAlchemy
+            from backend.futc.models import AnonymousUser, CreditTransaction, TrustScore, LedgerBlock
+
             db.create_all()
             print("✅ Database tables created successfully!")
+            print("✅ FUTC tables: futc_anonymous_users, futc_credit_transactions, futc_trust_scores, futc_ledger_blocks")
         except Exception as e:
             # Tables may already exist from another worker - this is OK
             print(f"⚠️  Database initialization: {e}")
