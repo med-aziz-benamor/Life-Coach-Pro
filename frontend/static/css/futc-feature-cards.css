@@ -1,0 +1,186 @@
+/* ============================================================================
+   FUTC Feature Cards - Service Display Components
+   ============================================================================ */
+
+.futc-features-section {
+    padding: var(--space-16) 0;
+    background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+}
+
+.futc-features-header {
+    text-align: center;
+    margin-bottom: var(--space-12);
+}
+
+.futc-features-title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-extrabold);
+    color: var(--gray-900);
+    margin-bottom: var(--space-4);
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-400));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.futc-features-subtitle {
+    font-size: var(--text-lg);
+    color: var(--gray-600);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.futc-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--space-6);
+    padding: 0 var(--space-6);
+}
+
+.futc-feature-card {
+    background: white;
+    border-radius: var(--radius-2xl);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-lg);
+    transition: all var(--transition-base);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+}
+
+.futc-feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-500), var(--primary-400));
+    transform: scaleX(0);
+    transition: transform var(--transition-base);
+}
+
+.futc-feature-card:hover::before {
+    transform: scaleX(1);
+}
+
+.futc-feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-2xl);
+    border-color: var(--primary-200);
+}
+
+.futc-feature-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--primary-100), var(--primary-50));
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: var(--space-4);
+    transition: all var(--transition-base);
+}
+
+.futc-feature-card:hover .futc-feature-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.futc-feature-title {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-bold);
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.futc-feature-description {
+    font-size: var(--text-base);
+    color: var(--gray-600);
+    line-height: 1.7;
+    margin-bottom: var(--space-4);
+}
+
+.futc-feature-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--gray-200);
+    font-size: var(--text-sm);
+    color: var(--gray-500);
+}
+
+.futc-feature-cost {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--font-semibold);
+    color: var(--primary-600);
+}
+
+.futc-feature-cost-badge {
+    background: var(--primary-100);
+    color: var(--primary-700);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: var(--font-bold);
+}
+
+.futc-feature-action {
+    width: 100%;
+    margin-top: var(--space-4);
+}
+
+.futc-feature-locked {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.futc-feature-locked::after {
+    content: '🔒';
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    font-size: 24px;
+}
+
+/* Premium badge */
+.futc-premium-badge {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    background: linear-gradient(135deg, var(--warning-400), var(--warning-500));
+    color: white;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: var(--font-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: var(--shadow-md);
+    animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.8);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .futc-features-grid {
+        grid-template-columns: 1fr;
+        padding: 0 var(--space-4);
+    }
+    
+    .futc-features-title {
+        font-size: var(--text-3xl);
+    }
+}

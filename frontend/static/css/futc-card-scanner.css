@@ -1,0 +1,673 @@
+/* ============================================================================
+   FUTC Card Scanner - Camera Interface
+   ============================================================================ */
+
+/* Force scanner to be on top when active */
+body.scanner-active .futc-scanner-modal {
+    z-index: 2147483647 !important; /* Maximum z-index value */
+    position: fixed !important;
+}
+
+/* Hide all other modals when scanner is active */
+body.scanner-active .futc-modal-overlay,
+body.scanner-active .futc-face-modal-overlay {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
+}
+
+.futc-scanner-modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(0, 0, 0, 0.95) !important;
+    z-index: 2147483647 !important; /* Always maximum z-index */
+    display: flex !important;
+    flex-direction: column !important;
+    animation: fadeIn 0.3s ease;
+}
+
+.futc-scanner-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    color: white;
+    text-align: center;
+}
+
+.futc-scanner-title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.futc-scanner-subtitle {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.futc-scanner-progress {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 15px;
+    background: #1f2937;
+}
+
+.futc-scanner-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: #374151;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.futc-scanner-step.active {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.futc-scanner-step.completed {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.futc-scanner-step-icon {
+    font-size: 18px;
+}
+
+.futc-scanner-camera-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+}
+
+.futc-scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.futc-scanner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.futc-scanner-instructions {
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 20px 30px;
+    border-radius: 16px;
+    color: white;
+    text-align: center;
+    max-width: 400px;
+    animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.futc-scanner-instructions h3 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.futc-scanner-instructions p {
+    margin: 5px 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.futc-scanner-instructions ul {
+    margin: 10px 0;
+    padding-left: 20px;
+    text-align: left;
+}
+
+.futc-scanner-instructions li {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+.futc-scanner-capture-feedback {
+    position: absolute;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 185, 129, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    border-radius: 12px;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    animation: bounceIn 0.5s ease;
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.5);
+    }
+    50% {
+        transform: translateX(-50%) scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+    }
+}
+
+.futc-scanner-controls {
+    padding: 20px;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.futc-scanner-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.futc-scanner-btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.futc-scanner-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.futc-scanner-btn-secondary {
+    background: #374151;
+    color: white;
+}
+
+.futc-scanner-btn-secondary:hover {
+    background: #4b5563;
+}
+
+.futc-scanner-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.futc-scanner-preview {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 150px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 10px;
+    animation: slideIn 0.3s ease;
+}
+
+.futc-scanner-preview-label {
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.futc-scanner-preview img {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #10b981;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .futc-scanner-title {
+        font-size: 20px;
+    }
+    
+    .futc-scanner-progress {
+        gap: 10px;
+    }
+    
+    .futc-scanner-step {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    
+    .futc-scanner-instructions {
+        max-width: 90%;
+        padding: 15px 20px;
+    }
+    
+    .futc-scanner-controls {
+        flex-direction: column;
+    }
+    
+    .futc-scanner-btn {
+        width: 100%;
+    }
+    
+    .futc-scanner-preview {
+        width: 100px;
+        top: 10px;
+        right: 10px;
+    }
+}
+
+/* Loading spinner */
+.futc-scanner-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.95);
+    padding: 40px;
+    border-radius: 16px;
+}
+
+.futc-scanner-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+}
+
+/* ============================================================================
+   AR-STYLE AUGMENTED REALITY OVERLAY EFFECTS
+   ============================================================================ */
+
+/* Laser scanning line animation */
+.futc-scanner-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+        transparent 0%,
+        rgba(16, 185, 129, 0.3) 20%,
+        rgba(16, 185, 129, 1) 50%,
+        rgba(16, 185, 129, 0.3) 80%,
+        transparent 100%
+    );
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.8),
+                0 0 40px rgba(16, 185, 129, 0.4);
+    animation: laserScan 2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes laserScan {
+    0% {
+        top: 20%;
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        top: 80%;
+        opacity: 0;
+    }
+}
+
+/* AR Field Detection Boxes */
+.futc-ar-field-box {
+    position: absolute;
+    border: 2px solid #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    border-radius: 4px;
+    animation: fieldDetected 0.5s ease-out;
+    pointer-events: none;
+    z-index: 5;
+    box-shadow: 
+        0 0 10px rgba(16, 185, 129, 0.5),
+        inset 0 0 10px rgba(16, 185, 129, 0.2);
+}
+
+@keyframes fieldDetected {
+    0% {
+        transform: scale(1.2);
+        opacity: 0;
+        border-color: #10b981;
+    }
+    50% {
+        border-color: #34d399;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+        border-color: #10b981;
+    }
+}
+
+/* Corner brackets for detected fields */
+.futc-ar-field-box::before,
+.futc-ar-field-box::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #10b981;
+    animation: cornerPulse 1.5s ease-in-out infinite;
+}
+
+.futc-ar-field-box::before {
+    top: -3px;
+    left: -3px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.futc-ar-field-box::after {
+    bottom: -3px;
+    right: -3px;
+    border-left: none;
+    border-top: none;
+}
+
+@keyframes cornerPulse {
+    0%, 100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #10b981);
+    }
+    50% {
+        opacity: 0.6;
+        filter: drop-shadow(0 0 10px #10b981);
+    }
+}
+
+/* Field labels */
+.futc-ar-field-label {
+    position: absolute;
+    top: -25px;
+    left: 0;
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    animation: labelSlide 0.3s ease-out;
+}
+
+@keyframes labelSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Checkmark animation for confirmed fields */
+.futc-ar-field-confirmed {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.2) !important;
+    animation: confirmPulse 0.6s ease-out;
+}
+
+@keyframes confirmPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 20px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+/* Checkmark icon */
+.futc-ar-checkmark {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 30px;
+    height: 30px;
+    background: #10b981;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.8);
+    animation: checkmarkPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes checkmarkPop {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+/* HUD corner markers (top-level overlay) */
+.futc-scanner-hud-corners {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.futc-hud-corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(59, 130, 246, 0.6);
+    animation: hudCornerPulse 2s ease-in-out infinite;
+}
+
+.futc-hud-corner.top-left {
+    top: 40px;
+    left: 40px;
+    border-right: none;
+    border-bottom: none;
+    animation-delay: 0s;
+}
+
+.futc-hud-corner.top-right {
+    top: 40px;
+    right: 40px;
+    border-left: none;
+    border-bottom: none;
+    animation-delay: 0.5s;
+}
+
+.futc-hud-corner.bottom-left {
+    bottom: 40px;
+    left: 40px;
+    border-right: none;
+    border-top: none;
+    animation-delay: 1s;
+}
+
+.futc-hud-corner.bottom-right {
+    bottom: 40px;
+    right: 40px;
+    border-left: none;
+    border-top: none;
+    animation-delay: 1.5s;
+}
+
+@keyframes hudCornerPulse {
+    0%, 100% {
+        opacity: 0.6;
+        box-shadow: 0 0 5px rgba(59, 130, 246, 0.3);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+    }
+}
+
+/* Scanning grid overlay */
+.futc-scanner-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+    background-image: 
+        linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    animation: gridFlow 20s linear infinite;
+}
+
+@keyframes gridFlow {
+    0% {
+        background-position: 0 0, 0 0;
+    }
+    100% {
+        background-position: 50px 50px, 50px 50px;
+    }
+}
+
+/* Data stream effect */
+.futc-data-stream {
+    position: absolute;
+    right: 20px;
+    top: 100px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: #10b981;
+    opacity: 0.6;
+    text-shadow: 0 0 5px rgba(16, 185, 129, 0.5);
+    animation: dataScroll 3s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+}
+
+@keyframes dataScroll {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(300px);
+        opacity: 0;
+    }
+}
+
+/* Scanning status indicators */
+.futc-scan-status {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 2px solid rgba(16, 185, 129, 0.5);
+    color: #10b981;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    animation: statusBlink 1.5s ease-in-out infinite;
+    z-index: 15;
+}
+
+@keyframes statusBlink {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        opacity: 0.7;
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+    }
+}
+
+.futc-scan-status::before {
+    content: '●';
+    display: inline-block;
+    margin-right: 8px;
+    animation: dotPulse 1s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}

@@ -30,6 +30,11 @@ timm>=0.9.0
 Pillow>=10.0.0
 torchvision>=0.15.0
 
+# Advanced Payment Verification (Card OCR & Face Recognition)
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+easyocr==1.7.0
+
 # Optional: Production Server
 gunicorn==21.2.0
 

@@ -16,6 +16,8 @@ Routes:
 from flask import Blueprint, request, jsonify
 from functools import wraps
 import logging
+from werkzeug.utils import secure_filename
+import os
 
 # Lazy import to avoid circular dependencies
 def get_orchestrator():
@@ -231,6 +233,426 @@ def get_analytics():
         return jsonify({
             'success': False,
             'error': 'Internal server error',
+            'message': str(e)
+        }), 500
+
+
+# ============================================================================
+# ADVANCED PAYMENT VERIFICATION ROUTES
+# ============================================================================
+
+from agents.card_rag_agent import get_card_agent
+from agents.face_verification_agent import get_face_agent
+
+@futc_bp.route('/payment/verify-card', methods=['POST'])
+def verify_card_image():
+    """
+    Verify card from uploaded image using RAG agent.
+    
+    Request:
+    - multipart/form-data with 'card_image' file
+    - user_uuid in form data
+    
+    Response:
+    {
+        "success": true,
+        "approved": true,
+        "risk_score": 15,
+        "risk_level": "LOW",
+        "flags": []
+    }
+    """
+    try:
+        # Check if image was uploaded
+        if 'card_image' not in request.files:
+            return jsonify({
+                'success': False,
+                'error': 'No image uploaded'
+            }), 400
+        
+        file = request.files['card_image']
+        user_uuid = request.form.get('user_uuid')
+        
+        if file.filename == '':
+            return jsonify({
+                'success': False,
+                'error': 'Empty filename'
+            }), 400
+        
+        # Read image data
+        image_data = file.read()
+        
+        # Process with RAG agent
+        card_agent = get_card_agent()
+        result = card_agent.process_card_image(image_data)
+        
+        # Log event
+        logger.info(f"Card verification: {user_uuid} | Approved: {result['approved']}")
+        
+        # Don't return sensitive card details to frontend (privacy)
+        safe_result = {
+            'success': result['success'],
+            'approved': result['approved'],
+            'message': result['message'],
+            'risk_score': result['fraud_check']['risk_score'] if result['fraud_check'] else None,
+            'risk_level': result['fraud_check']['risk_level'] if result['fraud_check'] else None,
+            'flags': result['fraud_check']['flags'] if result['fraud_check'] else []
+        }
+        
+        return jsonify(safe_result), 200 if result['approved'] else 402
+        
+    except Exception as e:
+        logger.exception("Error in /payment/verify-card")
+        return jsonify({
+            'success': False,
+            'error': 'Processing failed',
+            'message': str(e)
+        }), 500
+
+
+def validate_luhn(card_number: str) -> bool:
+    """Validate card number using Luhn algorithm."""
+    if not card_number or not card_number.isdigit():
+        return False
+
+    digits = [int(d) for d in card_number]
+    checksum = 0
+
+    for i in range(len(digits) - 2, -1, -2):
+        digits[i] *= 2
+        if digits[i] > 9:
+            digits[i] -= 9
+
+    checksum = sum(digits)
+    return checksum % 10 == 0
+
+
+@futc_bp.route('/payment/verification-status/<user_uuid>', methods=['GET'])
+def get_verification_status(user_uuid):
+    """
+    Check if user has already completed payment verification.
+    
+    Response:
+    {
+        "is_verified": true/false,
+        "face_verified": true/false,
+        "card_verified": true/false,
+        "verification_date": "2026-01-25T10:30:00",
+        "needs_verification": false
+    }
+    """
+    try:
+        from backend.futc.models import AnonymousUser
+        
+        user = AnonymousUser.query.filter_by(user_uuid=user_uuid).first()
+        
+        if not user:
+            return jsonify({
+                'success': False,
+                'error': 'User not found'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'is_verified': user.is_payment_verified,
+            'face_verified': user.face_verified,
+            'card_verified': user.card_verified,
+            'verification_date': user.verification_date.isoformat() if user.verification_date else None,
+            'needs_verification': not user.is_payment_verified
+        }), 200
+        
+    except Exception as e:
+        logger.exception("Error checking verification status")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@futc_bp.route('/payment/verify-card-scan', methods=['POST'])
+def verify_card_scan():
+    """
+    Verify card from both front and back scanned images with field extraction.
+
+    Extracts and validates:
+    - Front: 16-digit number, expiry date, cardholder name
+    - Back: 3-digit CVV
+
+    Response includes all extracted fields with confidence scores.
+    """
+    try:        # Check for demo mode
+        demo_mode = request.form.get('demo_mode', 'false').lower() == 'true'
+        user_uuid = request.form.get('user_uuid')
+        
+        if demo_mode:
+            logger.info("🎭 DEMO MODE: Approving card without verification")
+            
+            # Mark user as card verified in demo mode
+            if user_uuid:
+                from backend.futc.models import AnonymousUser
+                from backend.database import db
+                from datetime import datetime
+                
+                user = AnonymousUser.query.filter_by(user_uuid=user_uuid).first()
+                if user:
+                    user.card_verified = True
+                    user.verified_card_last4 = '9999'  # Demo card
+                    
+                    # If face already verified, mark as fully verified
+                    if user.face_verified:
+                        user.is_payment_verified = True
+                        if not user.verification_date:
+                            user.verification_date = datetime.utcnow()
+                        logger.info(f"✅ User {user_uuid} fully verified (face + card) - DEMO MODE")
+                    
+                    db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'approved': True,
+                'demo_mode': True,
+                'combined_analysis': {
+                    'approved': True,
+                    'risk_score': 15,
+                    'risk_level': 'LOW',
+                    'message': '✅ Card verified successfully (DEMO MODE)',
+                    'cross_validation': {
+                        'card_number_match': True,
+                        'name_consistency': True,
+                        'both_sides_valid': True
+                    }
+                },
+                'message': '✅ Card verified successfully (DEMO MODE)'
+            }), 200
+                # Check if both images were uploaded
+        if 'card_front' not in request.files or 'card_back' not in request.files:
+            return jsonify({
+                'success': False,
+                'error': 'Both front and back images required'
+            }), 400
+
+        front_file = request.files['card_front']
+        back_file = request.files['card_back']
+        user_uuid = request.form.get('user_uuid')
+
+        if front_file.filename == '' or back_file.filename == '':
+            return jsonify({
+                'success': False,
+                'error': 'Empty filename'
+            }), 400
+
+        # Read image data
+        front_data = front_file.read()
+        back_data = back_file.read()
+
+        logger.info(f"Processing card scan for user: {user_uuid}")
+        logger.info(f"  Front: {len(front_data)} bytes")
+        logger.info(f"  Back: {len(back_data)} bytes")
+
+        # Import field extractor
+        from agents.card_field_extractor import get_card_field_extractor
+        extractor = get_card_field_extractor()
+
+        # Process both sides
+        front_result = extractor.process_front_side(front_data)
+        back_result = extractor.process_back_side(back_data)
+
+        logger.info(f"Front extraction: {front_result['success']}, fields: {list(front_result['fields'].keys())}")
+        logger.info(f"Back extraction: {back_result['success']}, fields: {list(back_result['fields'].keys())}")
+
+        # Validate all required fields were extracted
+        required_front = ['card_number', 'expiry_date', 'cardholder_name']
+        required_back = ['cvv']
+
+        missing_fields = []
+        missing_fields.extend(front_result.get('missing_fields', []))
+        missing_fields.extend(back_result.get('missing_fields', []))
+
+        # Determine approval
+        all_fields_found = (
+            front_result['success'] and
+            back_result['success'] and
+            len(missing_fields) == 0
+        )
+
+        # Fraud checks
+        fraud_flags = []
+        risk_score = 0
+
+        # Check 1: Card number validity (Luhn algorithm)
+        if 'card_number' in front_result['fields']:
+            card_num = front_result['fields']['card_number']['number']
+            if not validate_luhn(card_num):
+                fraud_flags.append('Invalid card number (Luhn check failed)')
+                risk_score += 50
+
+        # Check 2: Expiry validation
+        if 'expiry_date' in front_result['fields']:
+            expiry = front_result['fields']['expiry_date']
+            if expiry['is_expired']:
+                fraud_flags.append('Card expired')
+                risk_score += 40
+            elif expiry['months_remaining'] < 3:
+                fraud_flags.append(f'Card expires soon ({expiry["months_remaining"]} months)')
+                risk_score += 20
+
+        # Check 3: Missing fields
+        if missing_fields:
+            fraud_flags.append(f'Missing fields: {", ".join(missing_fields)}')
+            risk_score += 30 * len(missing_fields)
+
+        # Calculate final risk
+        risk_score = min(100, risk_score)
+
+        if risk_score < 40:
+            risk_level = 'LOW'
+        elif risk_score < 70:
+            risk_level = 'MEDIUM'
+        else:
+            risk_level = 'HIGH'
+
+        approved = all_fields_found and risk_score < 70
+
+        # If approved, mark user as card verified
+        if approved and user_uuid:
+            from backend.futc.models import AnonymousUser
+            from backend.database import db
+            from datetime import datetime
+            
+            user = AnonymousUser.query.filter_by(user_uuid=user_uuid).first()
+            if user:
+                user.card_verified = True
+                
+                # Store last 4 digits of card
+                if 'card_number' in front_result['fields']:
+                    card_number = front_result['fields']['card_number']['number']
+                    user.verified_card_last4 = card_number[-4:] if len(card_number) >= 4 else card_number
+                
+                # If face already verified, mark as fully verified
+                if user.face_verified:
+                    user.is_payment_verified = True
+                    if not user.verification_date:
+                        user.verification_date = datetime.utcnow()
+                    logger.info(f"✅ User {user_uuid} fully verified (face + card)")
+                
+                db.session.commit()
+                logger.info(f"✅ Card verification saved for {user_uuid}")
+
+        # Build response (mask sensitive data)
+        response_data = {
+            'success': True,
+            'approved': approved,
+            'front_result': {
+                'success': front_result['success'],
+                'fields_found': list(front_result['fields'].keys()),
+                'missing_fields': front_result.get('missing_fields', []),
+                # Masked data for frontend
+                'card_number': front_result['fields'].get('card_number', {}).get('masked', None),
+                'card_type': front_result['fields'].get('card_number', {}).get('type', None),
+                'expiry_date': front_result['fields'].get('expiry_date', {}).get('formatted', None),
+                'cardholder_name': front_result['fields'].get('cardholder_name', {}).get('name', None),
+            },
+            'back_result': {
+                'success': back_result['success'],
+                'fields_found': list(back_result['fields'].keys()),
+                'missing_fields': back_result.get('missing_fields', []),
+                'cvv': back_result['fields'].get('cvv', {}).get('masked', None),
+            },
+            'combined_analysis': {
+                'all_fields_extracted': all_fields_found,
+                'risk_score': risk_score,
+                'risk_level': risk_level,
+                'fraud_flags': fraud_flags,
+                'missing_fields': missing_fields
+            },
+            'message': 'Card verified successfully' if approved else 'Verification failed - check missing fields or fraud flags'
+        }
+
+        logger.info(f"Verification result: {approved}, risk: {risk_level}")
+
+        return jsonify(response_data), 200 if approved else 402
+
+    except Exception as e:
+        logger.exception("Error in /payment/verify-card-scan")
+        return jsonify({
+            'success': False,
+            'error': 'Processing failed',
+            'message': str(e)
+        }), 500
+
+
+@futc_bp.route('/payment/verify-face', methods=['POST'])
+def verify_face():
+    """
+    Verify user is human through face recognition.
+    
+    Request:
+    {
+        "user_uuid": "...",
+        "image": "data:image/jpeg;base64,...",
+        "previous_image": "data:image/jpeg;base64,..." (optional for blink detection)
+    }
+    
+    Response:
+    {
+        "success": true,
+        "human_verified": true,
+        "confidence_score": 85,
+        "checks": {...},
+        "message": "..."
+    }
+    """
+    try:
+        data = request.get_json()
+        
+        user_uuid = data.get('user_uuid')
+        image_data = data.get('image')
+        previous_image = data.get('previous_image')
+        
+        if not image_data:
+            return jsonify({
+                'success': False,
+                'error': 'No image provided'
+            }), 400
+        
+        # Verify with face agent
+        face_agent = get_face_agent()
+        result = face_agent.verify_human(image_data, previous_image)
+        
+        logger.info(f"Face verification: {user_uuid} | Score: {result['confidence_score']}%")
+        
+        # If verification successful, mark user as face verified
+        if result['human_verified'] and user_uuid:
+            from backend.futc.models import AnonymousUser
+            from backend.database import db
+            
+            user = AnonymousUser.query.filter_by(user_uuid=user_uuid).first()
+            if user:
+                user.face_verified = True
+                
+                # Store face hash for future reference
+                import hashlib
+                face_hash = hashlib.sha256(image_data.encode()).hexdigest()
+                user.verified_face_hash = face_hash
+                
+                # If both face and card verified, mark as fully verified
+                if user.card_verified:
+                    user.is_payment_verified = True
+                    if not user.verification_date:
+                        from datetime import datetime
+                        user.verification_date = datetime.utcnow()
+                    logger.info(f"✅ User {user_uuid} fully verified (face + card)")
+                
+                db.session.commit()
+                logger.info(f"✅ Face verification saved for {user_uuid}")
+        
+        return jsonify(result), 200 if result['human_verified'] else 403
+        
+    except Exception as e:
+        logger.exception("Error in /payment/verify-face")
+        return jsonify({
+            'success': False,
+            'error': 'Processing failed',
             'message': str(e)
         }), 500
 

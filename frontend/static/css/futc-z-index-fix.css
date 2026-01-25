@@ -1,0 +1,49 @@
+/* ============================================================================
+   FUTC Z-Index Hierarchy Fix
+   ============================================================================
+   Ensures proper stacking order of all modals and overlays.
+   
+   Order (lowest to highest):
+   1. Base UI: 0
+   2. Credit meter: 1030
+   3. Dropdowns/tooltips: 1060-1070
+   4. Checkout modal: 10000
+   5. Face verification modal: 12000
+   6. Card scanner modal: 15000 (ALWAYS ON TOP)
+   ============================================================================ */
+
+/* Credit meter */
+.futc-credit-meter {
+    z-index: 1030 !important;
+}
+
+/* Checkout/payment modal */
+.futc-modal,
+.futc-modal-overlay,
+.futc-face-verification:not(#futc-scanner-modal) {
+    z-index: 10000 !important;
+}
+
+/* Card scanner modal - HIGHEST PRIORITY */
+#futc-scanner-modal,
+.futc-scanner-modal {
+    z-index: 15000 !important;
+    position: fixed !important;
+}
+
+/* Ensure scanner components are also high */
+.futc-scanner-modal * {
+    position: relative;
+    z-index: auto;
+}
+
+/* Loading screens */
+.futc-loading-screen {
+    z-index: 99999 !important;
+}
+
+/* Notifications */
+.futc-notification,
+.futc-feedback {
+    z-index: 100000 !important;
+}

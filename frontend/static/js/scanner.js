@@ -63,6 +63,23 @@ async function analyzeImage() {
         return;
     }
     
+    // ✅ CHECK CREDITS BEFORE FOOD SCAN
+    if (typeof futc !== 'undefined' && futc && futc.userUUID) {
+        const creditApproved = await futc.consumeCredits('FoodImageRecognition', {
+            feature: 'food_scanner'
+        });
+        
+        if (!creditApproved) {
+            // Insufficient credits - futc.consumeCredits already showed checkout modal
+            console.log('❌ Insufficient credits for food image recognition');
+            return;
+        }
+        
+        console.log('✅ FUTC: Credits approved for food scanning');
+    } else {
+        console.warn('⚠️ FUTC not initialized. Proceeding without credit check.');
+    }
+    
     const analyzeBtn = document.getElementById('analyzeBtn');
     const loadingOverlay = document.getElementById('loadingOverlay');
     

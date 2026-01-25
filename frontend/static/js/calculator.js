@@ -11,6 +11,23 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
         
+        // ✅ CHECK CREDITS BEFORE CALCULATION
+        if (typeof futc !== 'undefined' && futc && futc.userUUID) {
+            const creditApproved = await futc.consumeCredits('NutritionCalculation', {
+                feature: 'nutrition_calculator'
+            });
+            
+            if (!creditApproved) {
+                // Insufficient credits - futc.consumeCredits already showed checkout modal
+                console.log('❌ Insufficient credits for nutrition calculation');
+                return;
+            }
+            
+            console.log('✅ FUTC: Credits approved for nutrition calculation');
+        } else {
+            console.warn('⚠️ FUTC not initialized. Proceeding without credit check.');
+        }
+        
         // Show loading state
         form.style.display = 'none';
         loadingState.style.display = 'block';

@@ -8,6 +8,23 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
         
+        // ✅ CHECK CREDITS BEFORE WORKOUT PREDICTION
+        if (typeof futc !== 'undefined' && futc && futc.userUUID) {
+            const creditApproved = await futc.consumeCredits('WorkoutDurationPrediction', {
+                feature: 'workout_duration_predictor'
+            });
+            
+            if (!creditApproved) {
+                // Insufficient credits - futc.consumeCredits already showed checkout modal
+                console.log('❌ Insufficient credits for workout duration prediction');
+                return;
+            }
+            
+            console.log('✅ FUTC: Credits approved for workout duration prediction');
+        } else {
+            console.warn('⚠️ FUTC not initialized. Proceeding without credit check.');
+        }
+        
         // Show loading state
         form.style.display = 'none';
         loadingState.style.display = 'block';

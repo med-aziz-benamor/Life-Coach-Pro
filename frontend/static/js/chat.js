@@ -126,10 +126,28 @@ async function sendMessage(event) {
     showTypingIndicator();
     
     try {
-        // Check if FUTC is initialized
-        if (typeof futc === 'undefined' || !futc || !futc.userUUID) {
-            console.error('FUTC not initialized. Proceeding without credit check.');
-            // Continue without FUTC (for backward compatibility)
+        // ✅ PROACTIVE CREDIT CHECK - Check credits BEFORE sending request
+        if (typeof futc !== 'undefined' && futc && futc.userUUID) {
+            // Determine complexity based on message length
+            const actionType = message.length > 100 ? 'ChatbotQueryComplex' : 'ChatbotQuerySimple';
+            
+            // Check if user has enough credits
+            const creditApproved = await futc.consumeCredits(actionType, {
+                query_length: message.length,
+                message: message.substring(0, 50)
+            });
+            
+            if (!creditApproved) {
+                // Insufficient credits - consumeCredits already showed checkout modal
+                hideTypingIndicator();
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send';
+                return;
+            }
+            
+            console.log('✅ FUTC: Credits approved, proceeding with chat request');
+        } else {
+            console.warn('⚠️ FUTC not initialized. Proceeding without credit check.');
         }
         
         const response = await fetch('/api/chat', {

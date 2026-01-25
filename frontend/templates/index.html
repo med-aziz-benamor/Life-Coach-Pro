@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/futc.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-advanced-payment.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-card-scanner.css') }}">
+    <!-- FUTC Z-Index Fix (must be last) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-z-index-fix.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -335,6 +339,11 @@
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
     <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
     <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    <!-- FUTC Payment Verification Modules (must load before futc-client.js) -->
+    <script src="{{ url_for('static', filename='js/futc-face-verification.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-upload.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-scanner.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-scanner-modal.js') }}"></script>
     <script src="{{ url_for('static', filename='js/futc-client.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 

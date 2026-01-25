@@ -22,6 +22,25 @@ document.addEventListener('DOMContentLoaded', function() {
         loading.style.display = 'block';
         resultsContainer.style.display = 'none';
         
+        // ✅ CHECK CREDITS BEFORE DIABETES PREDICTION
+        if (typeof futc !== 'undefined' && futc && futc.userUUID) {
+            const creditApproved = await futc.consumeCredits('DiabetesPrediction', {
+                feature: 'diabetes_risk_assessment'
+            });
+            
+            if (!creditApproved) {
+                // Insufficient credits - futc.consumeCredits already showed checkout modal
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+                console.log('❌ Insufficient credits for diabetes prediction');
+                return;
+            }
+            
+            console.log('✅ FUTC: Credits approved for diabetes prediction');
+        } else {
+            console.warn('⚠️ FUTC not initialized. Proceeding without credit check.');
+        }
+        
         // Collect form data
         const formData = new FormData(form);
         const data = {

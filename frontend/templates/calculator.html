@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nutrition Calculator - Life Coach Pro</title>
+    <!-- FUTC Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-design-system.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-credit-meter.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-advanced-payment.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-feature-cards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-card-scanner.css') }}">
+    <!-- FUTC Z-Index Fix (must be last) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futc-z-index-fix.css') }}">
+    
     <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
@@ -195,17 +204,38 @@
                 <li><a href="/about" data-i18n="nav.about">About</a></li>
             </ul>
 
-            <!-- FUTC Credit Meter -->
-            <div class="futc-credit-meter" id="credit-meter" title="Your trust credits">
-                <div class="futc-trust-dot" id="trust-indicator"></div>
-                <div class="futc-credit-icon">
-                    <i class="fas fa-coins"></i>
-                </div>
-                <div class="futc-credit-info">
-                    <span class="futc-credit-balance" id="credit-balance">--</span>
-                    <div class="futc-credit-bar">
-                        <div class="futc-credit-fill" id="credit-fill"></div>
+            <!-- FUTC Enhanced Credit Meter -->
+            <div id="credit-meter" class="futc-credit-meter">
+                <!-- Trust mini indicator -->
+                <div id="trust-mini-indicator" class="futc-trust-mini-indicator medium"></div>
+                
+                <div class="futc-credit-meter-header">
+                    <div class="futc-credit-icon">💳</div>
+                    <div class="futc-credit-info">
+                        <span class="futc-credit-label">Available Credits</span>
+                        <span class="futc-credit-value" id="credit-balance">--</span>
                     </div>
+                </div>
+                
+                <div class="futc-credit-bar-container">
+                    <div class="futc-credit-bar-label">
+                        <span>Balance</span>
+                        <span id="credit-percentage">--</span>
+                    </div>
+                    <div class="futc-credit-bar">
+                        <div id="credit-fill" class="futc-credit-fill high" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="futc-credit-actions" style="display: none;">
+                    <button class="futc-credit-action-btn primary" onclick="futc.showCheckout()">
+                        <span>➕</span>
+                        <span>Buy Credits</span>
+                    </button>
+                    <button class="futc-credit-action-btn secondary" onclick="futc.showCreditHistory()">
+                        <span>📊</span>
+                        <span>History</span>
+                    </button>
                 </div>
             </div>
 
@@ -440,19 +470,66 @@
     <!-- Plotly for charts -->
     <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
     <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
     <script src="{{ url_for('static', filename='js/persistence.js') }}"></script>
+    
+    <!-- FUTC Loading Manager (load first) -->
+    <script src="{{ url_for('static', filename='js/futc-loading.js') }}"></script>
+    
+    <!-- FUTC Payment Verification Modules (must load before futc-client.js) -->
+    <script src="{{ url_for('static', filename='js/futc-face-verification.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-upload.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-scanner.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/futc-card-scanner-modal.js') }}"></script>
     <script src="{{ url_for('static', filename='js/futc-client.js') }}"></script>
     <script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
 
-    <!-- FUTC Initialization -->
+    <!-- FUTC Initialization with Loading Screen -->
     <script>
         let futc;
-        document.addEventListener('DOMContentLoaded', async function() {
-            futc = new FUTCClient();
-            await futc.initialize();
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Show loading screen
+            futcLoading.show('Initializing FUTC System...');
+            
+            try {
+                // Initialize FUTC client
+                futc = new FUTCClient({
+                    onCreditChange: (balance, consumed) => {
+                        console.log(`💳 Credits updated: ${balance} (consumed: ${consumed})`);
+                    },
+                    onCheckout: (config) => {
+                        console.log('🛒 Checkout triggered:', config.friction_level);
+                    }
+                });
+                
+                const initialized = await futc.initialize();
+                
+                if (initialized) {
+                    futcLoading.hide();
+                    futcLoading.showFeedback('success', `Welcome! You have ${futc.creditBalance} credits`);
+                    console.log('✅ FUTC initialized successfully');
+                } else {
+                    futcLoading.hide();
+                    futcLoading.showFeedback('error', 'Failed to initialize FUTC');
+                    console.error('❌ FUTC initialization failed');
+                }
+            } catch (error) {
+                futcLoading.hide();
+                futcLoading.showFeedback('error', 'System error: ' + error.message);
+                console.error('❌ FUTC error:', error);
+            }
         });
+        
+        // Wrap consumeCredits with loading screen
+        const originalConsumeCredits = FUTCClient.prototype.consumeCredits;
+        FUTCClient.prototype.consumeCredits = async function(actionType, metadata) {
+            return futcLoading.withLoading(
+                () => originalConsumeCredits.call(this, actionType, metadata),
+                'Processing...'
+            );
+        };
     </script>
 </body>
 </html>

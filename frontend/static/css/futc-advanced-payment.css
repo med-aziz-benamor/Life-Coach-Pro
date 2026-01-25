@@ -1,0 +1,1131 @@
+/* ============================================================================
+   FUTC Advanced Payment - Premium UI Styles
+   ============================================================================ */
+
+/* Modal Overlay */
+.futc-modal {
+    display: block;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Modal Content Container */
+.futc-modal-content {
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+    margin: 3% auto;
+    padding: 0;
+    border-radius: 24px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: slideUp 0.4s ease;
+    position: relative;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Close Button */
+.futc-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 32px;
+    font-weight: 300;
+    color: #9ca3af;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.futc-modal-close:hover {
+    color: #ef4444;
+    background: #fee2e2;
+    transform: rotate(90deg);
+}
+
+/* Modal Header */
+.futc-modal-content h2 {
+    margin: 0;
+    padding: 40px 40px 20px 40px;
+    font-size: 32px;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+}
+
+.futc-checkout-message {
+    padding: 0 40px 30px 40px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Trust Badge */
+.futc-trust-badge {
+    display: flex;
+    justify-content: center;
+    padding: 0 40px 30px 40px;
+}
+
+.futc-trust-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.futc-trust-level.low {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    border: 2px solid #ef4444;
+}
+
+.futc-trust-level.medium {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
+    border: 2px solid #f59e0b;
+}
+
+.futc-trust-level.high {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+    border: 2px solid #10b981;
+}
+
+/* Verification Required Alert */
+.futc-verification-required {
+    margin: 0 40px 30px 40px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.1);
+}
+
+.futc-verification-required p:first-child {
+    margin: 0 0 8px 0;
+    font-weight: 600;
+    color: #92400e;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.futc-verification-required p:last-child {
+    margin: 0;
+    color: #78350f;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Verification Steps Section */
+.futc-verification-steps {
+    padding: 0 40px;
+}
+
+/* Step Headers */
+.futc-step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.futc-step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.futc-step-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+}
+
+/* Buttons */
+.futc-btn {
+    padding: 16px 32px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.futc-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.futc-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.futc-btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+    width: 100%;
+    margin: 10px 0;
+}
+
+.futc-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.4);
+}
+
+.futc-btn-primary:active {
+    transform: translateY(0);
+}
+
+.futc-btn-primary:disabled {
+    background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%);
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.6;
+}
+
+.futc-btn-primary:disabled:hover {
+    transform: none;
+}
+
+.futc-btn-secondary {
+    background: white;
+    color: #374151;
+    border: 2px solid #e5e7eb;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.futc-btn-secondary:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    transform: translateY(-1px);
+}
+
+/* Verification Status Messages */
+.futc-verification-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.futc-verification-status.success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+    border-left: 4px solid #10b981;
+}
+
+.futc-verification-status.error {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    border-left: 4px solid #ef4444;
+}
+
+.futc-verification-status.pending {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
+    border-left: 4px solid #f59e0b;
+}
+
+/* Spinner Animation */
+.futc-spinner {
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    border-top: 3px solid currentColor;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Credit Packages Grid */
+.futc-credit-packages {
+    padding: 40px;
+    background: #f9fafb;
+    margin-top: 30px;
+}
+
+.futc-credit-packages h3 {
+    margin: 0 0 30px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+}
+
+.futc-packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* Credit Package Cards */
+.futc-package {
+    background: white;
+    border: 3px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 30px 20px;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.futc-package::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.futc-package:hover::before {
+    transform: scaleX(1);
+}
+
+.futc-package:hover {
+    border-color: #3b82f6;
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.futc-package.recommended {
+    border-color: #10b981;
+    border-width: 3px;
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.futc-package.recommended::before {
+    background: linear-gradient(90deg, #10b981, #059669);
+    transform: scaleX(1);
+}
+
+.futc-package h3 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.futc-price {
+    font-size: 48px;
+    font-weight: 800;
+    color: #3b82f6;
+    margin: 10px 0;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.futc-package.recommended .futc-price {
+    background: linear-gradient(135deg, #10b981, #059669);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.futc-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 10px 0;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+}
+
+.futc-payment-btn {
+    width: 100%;
+    padding: 14px 24px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.futc-package.recommended .futc-payment-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+}
+
+.futc-payment-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+}
+
+.futc-payment-btn:active {
+    transform: translateY(0);
+}
+
+/* Success Message */
+.futc-success-message {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 40px;
+    text-align: center;
+    font-weight: 500;
+    color: #065f46;
+    border-left: 4px solid #10b981;
+    animation: slideIn 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 16px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .futc-modal-content {
+        width: 95%;
+        margin: 5% auto;
+        border-radius: 16px;
+    }
+    
+    .futc-modal-content h2 {
+        padding: 30px 20px 15px 20px;
+        font-size: 24px;
+    }
+    
+    .futc-checkout-message {
+        padding: 0 20px 20px 20px;
+        font-size: 14px;
+    }
+    
+    .futc-trust-badge,
+    .futc-verification-required,
+    .futc-verification-steps {
+        margin-left: 20px;
+        margin-right: 20px;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    
+    .futc-credit-packages {
+        padding: 30px 20px;
+    }
+    
+    .futc-packages-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .futc-price {
+        font-size: 36px;
+    }
+}
+
+/* Smooth Scrollbar */
+.futc-modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.futc-modal-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.futc-modal-content::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 10px;
+}
+
+.futc-modal-content::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+/* Face Verification Modal */
+.futc-face-verification {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.futc-face-container {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.futc-face-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.futc-face-header h2 {
+    margin: 0 0 10px 0;
+    color: #1f2937;
+    font-size: 24px;
+}
+
+.futc-face-header p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.futc-webcam-container {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin: 20px auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+
+.futc-webcam {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.futc-face-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 250px;
+    border: 3px dashed #10b981;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    pointer-events: none;
+}
+
+.futc-face-instructions {
+    text-align: center;
+    padding: 15px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.futc-face-instructions p {
+    margin: 5px 0;
+    color: #4b5563;
+    font-size: 14px;
+}
+
+.futc-verification-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-weight: 500;
+}
+
+.futc-verification-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.futc-verification-status.success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.futc-verification-status.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.futc-spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #10b981;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.futc-face-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.futc-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.futc-btn-primary {
+    background: #10b981;
+    color: white;
+}
+
+.futc-btn-primary:hover {
+    background: #059669;
+}
+
+.futc-btn-primary:disabled {
+    background: #d1d5db;
+    cursor: not-allowed;
+}
+
+.futc-btn-secondary {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.futc-btn-secondary:hover {
+    background: #d1d5db;
+}
+
+/* Card Upload Section */
+.futc-card-upload {
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.futc-card-upload h3 {
+    margin: 0 0 15px 0;
+    color: #1f2937;
+    font-size: 18px;
+}
+
+.futc-upload-area {
+    border: 3px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 50px 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.futc-upload-area:hover {
+    border-color: #10b981;
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+.futc-upload-area.dragover {
+    border-color: #10b981;
+    background: #d1fae5;
+    border-style: solid;
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.2);
+}
+
+.futc-upload-icon {
+    font-size: 64px;
+    margin-bottom: 15px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.futc-upload-text {
+    color: #6b7280;
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.futc-upload-text strong {
+    color: #10b981;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.futc-file-input {
+    position: absolute;
+    opacity: 0;
+    width: 0.1px;
+    height: 0.1px;
+    z-index: -1;
+}
+
+.futc-card-preview {
+    margin-top: 20px;
+    text-align: center;
+    min-height: 50px;
+}
+
+.futc-card-preview img {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 2px solid #e5e7eb;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+}
+
+.futc-verification-result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.futc-verification-result.approved {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    border: 2px solid #10b981;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+}
+
+.futc-verification-result.rejected {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    border: 2px solid #ef4444;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+}
+
+.futc-result-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.futc-result-icon {
+    font-size: 32px;
+}
+
+.futc-result-title {
+    font-weight: 700;
+    font-size: 20px;
+    color: #1f2937;
+}
+
+.futc-result-details {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.futc-result-details h4 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.futc-result-details ul {
+    margin: 8px 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.futc-result-details li {
+    margin: 8px 0;
+    padding: 8px 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 3px solid #ef4444;
+    border-radius: 4px;
+    color: #dc2626;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.futc-result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 14px;
+}
+
+.futc-risk-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.futc-risk-badge.low {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.futc-risk-badge.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.futc-risk-badge.high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+    .futc-face-container {
+        padding: 20px;
+    }
+    
+    .futc-face-header h2 {
+        font-size: 20px;
+    }
+    
+    .futc-face-actions {
+        flex-direction: column;
+    }
+    
+    .futc-btn {
+        width: 100%;
+    }
+}
+
+/* ============================================================================
+   Micro-interactions and Advanced Animations
+   ============================================================================ */
+
+/* Button Ripple Effect (already in base, but enhanced) */
+.futc-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.futc-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.futc-btn:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* Package Card Shine Effect */
+.futc-package {
+    position: relative;
+    overflow: hidden;
+}
+
+.futc-package::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent,
+        transparent 40%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 60%,
+        transparent
+    );
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+}
+
+.futc-package:hover::after {
+    transform: translateX(100%);
+}
+
+/* Trust Badge Pulse Animation */
+.futc-trust-level {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Success Message Entry */
+.futc-success-message {
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3) translateY(-20px);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Step Number Bounce on Hover */
+.futc-step-number {
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.futc-step-header:hover .futc-step-number {
+    transform: rotate(360deg) scale(1.1);
+}
+
+/* Price Number Count Animation */
+@keyframes countUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.futc-price {
+    animation: countUp 0.5s ease-out;
+}
+
+/* Verification Status Slide and Fade */
+.futc-verification-status {
+    animation: slideInFade 0.4s ease-out;
+}
+
+@keyframes slideInFade {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Modal Content Stagger Animation */
+.futc-modal-content > * {
+    animation: staggerIn 0.5s ease-out backwards;
+}
+
+.futc-modal-content > *:nth-child(1) { animation-delay: 0.1s; }
+.futc-modal-content > *:nth-child(2) { animation-delay: 0.2s; }
+.futc-modal-content > *:nth-child(3) { animation-delay: 0.3s; }
+.futc-modal-content > *:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes staggerIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Disabled Button State */
+.futc-btn-primary:disabled {
+    position: relative;
+}
+
+.futc-btn-primary:disabled::before {
+    display: none;
+}
+
+/* Recommended Badge Glow */
+.futc-badge {
+    animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        box-shadow: 0 4px 20px 0 rgba(16, 185, 129, 0.6);
+    }
+}
+
+/* Payment Button Magnetic Effect */
+.futc-payment-btn {
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.futc-package:hover .futc-payment-btn {
+    transform: translateY(-4px) scale(1.05);
+}
+
+/* Close Button Rotation on Hover */
+.futc-modal-close {
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Focus States for Accessibility */
+.futc-btn:focus,
+.futc-payment-btn:focus {
+    outline: 3px solid rgba(59, 130, 246, 0.5);
+    outline-offset: 2px;
+}
+
+/* Loading Spinner Color Variation */
+.futc-spinner {
+    border-top-color: currentColor;
+}
+
+.futc-verification-status.success .futc-spinner {
+    border-top-color: #10b981;
+}
+
+.futc-verification-status.error .futc-spinner {
+    border-top-color: #ef4444;
+}
+
+.futc-verification-status.pending .futc-spinner {
+    border-top-color: #f59e0b;
+}

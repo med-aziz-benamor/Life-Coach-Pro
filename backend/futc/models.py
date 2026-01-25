@@ -52,6 +52,14 @@ class AnonymousUser(db.Model):
     first_visit = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     last_activity = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
+    # Payment verification (one-time verification)
+    is_payment_verified = db.Column(db.Boolean, default=False, nullable=False)
+    verification_date = db.Column(db.DateTime, nullable=True)
+    verified_card_last4 = db.Column(db.String(4), nullable=True)
+    verified_face_hash = db.Column(db.String(64), nullable=True)
+    face_verified = db.Column(db.Boolean, default=False, nullable=False)
+    card_verified = db.Column(db.Boolean, default=False, nullable=False)
+
     # Relationships
     transactions = db.relationship('CreditTransaction', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     trust_history = db.relationship('TrustScore', backref='user', lazy='dynamic', cascade='all, delete-orphan')
@@ -70,7 +78,11 @@ class AnonymousUser(db.Model):
             'session_count': self.session_count,
             'first_visit': self.first_visit.isoformat(),
             'last_activity': self.last_activity.isoformat(),
-            'is_blocked': self.is_blocked
+            'is_blocked': self.is_blocked,
+            'is_payment_verified': self.is_payment_verified,
+            'face_verified': self.face_verified,
+            'card_verified': self.card_verified,
+            'verification_date': self.verification_date.isoformat() if self.verification_date else None
         }
 
     def update_activity(self):

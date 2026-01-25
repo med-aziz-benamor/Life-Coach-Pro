@@ -30,6 +30,7 @@ from backend.api.routes.auth_routes import auth_bp
 from backend.api.routes.data_routes import data_bp
 from backend.futc.orchestrator import get_orchestrator
 from backend.api.routes.futc_routes import futc_bp
+from backend.api.routes.monitor_routes import monitor_bp
 
 # LLM imports (lazy loading to avoid startup delay)
 LLM_AVAILABLE = False
@@ -115,7 +116,9 @@ init_db(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(data_bp)
 app.register_blueprint(futc_bp)
+app.register_blueprint(monitor_bp)
 print("✅ FUTC routes registered at /api/futc/*")
+print("✅ Agent Monitor dashboard registered at /agent-monitor")
 
 # ============================================
 # Load ML Models on Startup

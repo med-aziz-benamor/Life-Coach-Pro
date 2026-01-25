@@ -1,0 +1,12 @@
+# Advanced Payment Verification Features
+# RAG-powered card information extraction and face recognition
+
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+easyocr==1.7.0
+Pillow==10.1.0
+numpy==1.24.3
+torch==2.1.0
+torchvision==0.16.0
+sentence-transformers==2.2.2
+faiss-cpu==1.7.4

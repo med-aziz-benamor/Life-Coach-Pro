@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUTC Agent Monitor - Real-time Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/agent-monitor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common-styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="monitor-container">
+        <!-- Header -->
+        <header class="monitor-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🎮 FUTC Agent Monitor</h1>
+                    <p class="subtitle">Real-time Multi-Agent System Dashboard</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <span class="status-dot pulse"></span>
+                        <span class="status-text">System Active</span>
+                    </div>
+                    <button class="btn-icon" onclick="clearLogs()" title="Clear Logs">
+                        🗑️
+                    </button>
+                    <button class="btn-icon" onclick="toggleAutoRefresh()" title="Toggle Auto-refresh" id="autoRefreshBtn">
+                        ▶️
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Agent Status Cards -->
+        <section class="agents-overview">
+            <div class="agent-card identity-agent">
+                <div class="agent-icon">🔐</div>
+                <div class="agent-info">
+                    <h3>Identity Agent</h3>
+                    <p class="agent-desc">User fingerprinting & tracking</p>
+                    <div class="agent-stats">
+                        <span class="stat" id="identity-events">0 events</span>
+                    </div>
+                </div>
+                <div class="agent-pulse" id="identity-pulse"></div>
+            </div>
+
+            <div class="agent-card credit-agent">
+                <div class="agent-icon">💳</div>
+                <div class="agent-info">
+                    <h3>Credit Agent</h3>
+                    <p class="agent-desc">Transaction processing</p>
+                    <div class="agent-stats">
+                        <span class="stat" id="credit-events">0 events</span>
+                    </div>
+                </div>
+                <div class="agent-pulse" id="credit-pulse"></div>
+            </div>
+
+            <div class="agent-card trust-agent">
+                <div class="agent-icon">⭐</div>
+                <div class="agent-info">
+                    <h3>Trust Agent</h3>
+                    <p class="agent-desc">Score calculations</p>
+                    <div class="agent-stats">
+                        <span class="stat" id="trust-events">0 events</span>
+                    </div>
+                </div>
+                <div class="agent-pulse" id="trust-pulse"></div>
+            </div>
+
+            <div class="agent-card risk-agent">
+                <div class="agent-icon">🛡️</div>
+                <div class="agent-info">
+                    <h3>Risk Agent</h3>
+                    <p class="agent-desc">Abuse detection & blocking</p>
+                    <div class="agent-stats">
+                        <span class="stat" id="risk-events">0 events</span>
+                    </div>
+                </div>
+                <div class="agent-pulse" id="risk-pulse"></div>
+            </div>
+        </section>
+
+        <!-- System Metrics -->
+        <section class="metrics-section">
+            <div class="metric-card">
+                <div class="metric-icon">👥</div>
+                <div class="metric-content">
+                    <h4>Total Users</h4>
+                    <p class="metric-value" id="total-users">0</p>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">💰</div>
+                <div class="metric-content">
+                    <h4>Transactions</h4>
+                    <p class="metric-value" id="total-transactions">0</p>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">🚫</div>
+                <div class="metric-content">
+                    <h4>Blocked Users</h4>
+                    <p class="metric-value" id="blocked-users">0</p>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">🤖</div>
+                <div class="metric-content">
+                    <h4>Bot Detections</h4>
+                    <p class="metric-value" id="bot-detections">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Timeline -->
+        <section class="timeline-section">
+            <div class="section-header">
+                <h2>📊 Live Event Stream</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-agent="all">All</button>
+                    <button class="filter-btn" data-agent="identity">Identity</button>
+                    <button class="filter-btn" data-agent="credit">Credit</button>
+                    <button class="filter-btn" data-agent="trust">Trust</button>
+                    <button class="filter-btn" data-agent="risk">Risk</button>
+                </div>
+            </div>
+            
+            <div class="timeline-container" id="timeline">
+                <div class="empty-state">
+                    <div class="empty-icon">📡</div>
+                    <p>Waiting for agent events...</p>
+                    <small>Events will appear here in real-time</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Logs -->
+        <section class="logs-section">
+            <div class="section-header">
+                <h2>📝 Detailed Logs</h2>
+                <button class="btn-secondary" onclick="downloadLogs()">Download Logs</button>
+            </div>
+            <div class="logs-container" id="logs">
+                <pre class="log-content" id="log-content">Logs will appear here...</pre>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/agent-monitor.js') }}"></script>
+</body>
+</html>
